@@ -200,6 +200,11 @@ After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --m
 Change log
 ----------
 
+### unreleased
+
+- FileCache: the cache directory created from CLI is chowned to `www-data` only when running as root
+  (failed with "Operation not permitted" e.g. on CI runners)
+
 ### version 3.3.1 -- 2026-12-10
 
 - update vulnerable dependencies: phpmailer/phpmailer 7 (`^7.4`), simplesamlphp/simplesamlphp 2.5 (`^2.5.5`, dev), symfony 7.4

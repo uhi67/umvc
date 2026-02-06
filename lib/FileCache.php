@@ -187,9 +187,12 @@ class FileCache extends Component implements CacheInterface
         $ttlname = $this->ttlName($key);
         if (!file_exists(dirname($filename))) {
             mkdir(dirname($filename), $this->permissions ?? 0777);
-            if (App::isCLI()) {
+            // A directory created by a CLI command (running as root in the container) must remain writable by the
+            // web server. Only root can change the owner, so elsewhere (CI runner, developer machine) it is skipped.
+            /** @noinspection PhpComposerExtensionStubsInspection -- posix is available if isRoot() is true */
+            if (App::isCLI() && self::isRoot() && posix_getpwnam('www-data') !== false) {
                 chown(dirname($filename), 'www-data');
-            };
+            }
         }
 
         if (file_exists($filename)) {
@@ -383,5 +386,16 @@ class FileCache extends Component implements CacheInterface
         }
         closedir($handle);
         return true;
+    }
+
+    /**
+     * Returns true if the current process runs as root (POSIX systems only)
+     *
+     * ext-posix is optional (suggested): without it the process is never treated as root.
+     * @noinspection PhpComposerExtensionStubsInspection
+     */
+    private static function isRoot(): bool
+    {
+        return function_exists('posix_geteuid') && posix_geteuid() === 0;
     }
 }
