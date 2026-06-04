@@ -1,7 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.1.0 -- 2026-04-19
+Version 3.1.1 -- 2026-06-04
 
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
@@ -186,6 +186,13 @@ You can customize for local testing:
 
 Change log
 ----------
+
+### version 3.1.1 -- "2026-06-04"
+
+- optional error info can be added to jsonErrorResponse
+- Field label now can be false
+- fix emptying cache in migration
+- fix more library vulnerabilities
 
 ### version 3.1.0 -- "2026-04-19"
 
