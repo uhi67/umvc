@@ -139,10 +139,10 @@ abstract class AuthManager extends Component
     }
 
     /**
-     * Logs in the user into the application.
+     * Logs in a user into the application by UID and given attribute set.
      *
      * @param UserInterface|string $uid -- A user object or a login id
-     * @param array $attributes -- login attributes
+     * @param array $attributes -- login attributes (can be SAML attributes or from other source)
      * @param bool $canCreate
      * @return ?UserInterface
      * @throws Exception
