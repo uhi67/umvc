@@ -72,6 +72,7 @@ class Grid extends Component
     public string $sortIcon = 'fa-sort';
     public string $sortAscIcon = 'fa-sort-asc';
     public string $sortDescIcon = 'fa-sort-desc';
+    public string|array $formClass = '';
 
     /**
      * Creates and renders a Grid widget
@@ -98,6 +99,8 @@ class Grid extends Component
         if ($this->emptyValue === false) {
             $this->emptyValue = '';
         }
+
+        if(is_array($this->formClass)) $this->formClass = implode(' ', $this->formClass);
 
         $this->columns = Column::createColumns($this, $this->modelClass, $this->columns);
     }
