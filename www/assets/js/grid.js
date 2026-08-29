@@ -33,35 +33,35 @@
             $(this).closest('form').submit();
         });
 
-        if(grid === undefined) {
-            $('form.ujax').on('submit', function (e) {
-                console.log('ujax submit...');
-                e.preventDefault();
-                const $form = $(this);
-                let gridId = $form.attr('id');
-                const url = $form.attr('action') || window.location.href.split('?')[0];
-                const formData = $form.serialize();
-                console.log('Grid form data:', $form);
+        const $forms = grid === undefined ? $('form.ujax') : $(grid);
 
-                $.ajax({
-                    type: 'GET',
-                    url: url,
-                    data: formData,
-                    success: function (response) {
-                        const $response = $(response);
-                        const $newForm = $(gridId === undefined ? 'form.ujax' : 'form#'+gridId, $response);
-                        console.log('Form received successfully:', $newForm);
-                        $newForm.addClass('ujax-received');
-                        $form.replaceWith($newForm);
-                        const $replacedForm = $(gridId === undefined ? 'form.ujax' : 'form#'+gridId);
-                        initGrid($replacedForm);
-                    },
-                    error: function (xhr, status, error) {
-                        console.error('Form submission failed:', error);
-                    }
-                });
+        $forms.on('submit', function (e) {
+            console.log('ujax submit...');
+            e.preventDefault();
+            const $form = $(this);
+            let gridId = $form.attr('id');
+            const url = $form.attr('action') || window.location.href.split('?')[0];
+            const formData = $form.serialize();
+            console.log('Grid form data:', $form);
+
+            $.ajax({
+                type: 'GET',
+                url: url,
+                data: formData,
+                success: function (response) {
+                    const $response = $(response);
+                    const $newForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId, $response);
+                    console.log('Form received successfully:', $newForm);
+                    $newForm.addClass('ujax-received');
+                    $form.replaceWith($newForm);
+                    const $replacedForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId);
+                    initGrid($replacedForm);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Form submission failed:', error);
+                }
             });
-        }
+        });
     }
 
     /**
