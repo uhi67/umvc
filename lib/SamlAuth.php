@@ -215,6 +215,15 @@ class SamlAuth extends AuthManager
         $this->auth->requireAuth($params);
 
         // Phase 2
+       return $this->loginUser();
+    }
+
+    /**
+     * Logs in the SAML user into the application using SAML attributes
+     *
+     * @throws Exception -- if the idAttribute is missing
+     */
+    public function loginUser(): ?UserInterface {
         if ($this->auth->isAuthenticated()) {
             if (!isset($this->attributes[$this->idAttribute])) {
                 App::$app->session->set($this->sessionUid, $this->uid = static::INVALID_USER);

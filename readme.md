@@ -1,8 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.1.1 -- 2026-06-04
-
+Version 3.2.0 -- 2026-08-29
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -187,23 +186,28 @@ You can customize for local testing:
 Change log
 ----------
 
-### version 3.1.1 -- "2026-06-04"
+### version 3.2.0 -- 2026-08-29
+
+- add formClass property to grid widget
+- implement ujax feature in grid.js. Use initGrid() to initialize grid(s).
+
+### version 3.1.1 -- 2026-06-04
 
 - optional error info can be added to jsonErrorResponse
 - Field label now can be false
 - fix emptying cache in migration
 - fix more library vulnerabilities
 
-### version 3.1.0 -- "2026-04-19"
+### version 3.1.0 -- 2026-04-19
 
 - Move to php 8.3
 - Fix GHSA-qrr6-mg7r-m243
 
-### version 3.0.2 -- "2026-03-18"
+### version 3.0.2 -- 2026-03-18
 
 - update dependencies
 
-### version 3.0.1 -- "2026-03-12"
+### version 3.0.1 -- 2026-03-12
 
 - BaseModel::validateIn() is added
 - fix datetime input
@@ -211,7 +215,7 @@ Change log
 - fix AppHelper::getSecret()
 - fix selection filter empty value
 
-### version 3.0 -- "2026-02-05"
+### version 3.0 -- 2026-02-05
 
 - moved to educalliance repository
 - added MailerPhp component
@@ -235,7 +239,7 @@ Change log
 - add FileCache::$permission property
 - using php 8.2 types, and PSR12 rules
 
-### version 2.2 -- "2025-03-16"
+### version 2.2 -- 2025-03-16
 
 - jsonErrorResponse schema
 - fix Query bind
@@ -243,7 +247,7 @@ Change log
 - add filterHint property to Column (used in Grid widget)
 - fix baseUrl (primary source is APP_BASEURL env. var.)
 
-### version 2.1 -- "2025-01-23"
+### version 2.1 -- 2025-01-23
 
 - Model::getOne() now returns null if null value is specified as primary key.
 - fix Query::column
@@ -251,16 +255,16 @@ Change log
 - jsonResponse parameter name changed
 - PSR12
 
-### version 2.0.2 -- "2024-12-13"
+### version 2.0.2 -- 2024-12-13
 
 - urlPath, baseUrl fixes
 - debug traps removed
 
-### version 2.0.1 -- "2024-12-04"
+### version 2.0.1 -- 2024-12-04
 
 - Install::crearDir() now deletes also .gitkeep and .gitignore files
 
-### version 2.0 -- "2024-10-11"
+### version 2.0 -- 2024-10-11
 
 - requires php 8.2
 - fix baseUrl usage 

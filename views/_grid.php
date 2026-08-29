@@ -17,7 +17,7 @@ use educalliance\umvc\Grid;
 /** @var $totalRows -- */
 ?>
 
-<form class="form form-inline" action="">
+<form class="form form-inline <?= $grid->formClass ?>" action="">
     <?= is_callable($grid->before) ? ($grid->before)($grid) : $grid->before ?>
     <input type="hidden" name="orders[default]" value="" />
     <?php if($totalPages>1): ?>
