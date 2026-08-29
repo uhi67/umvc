@@ -187,6 +187,11 @@ You can customize for local testing:
 Change log
 ----------
 
+### version 3.2.0
+
+- add formClass property to grid widget
+- implement ujax feature in grid.js. Use initGrid() to initialize grid(s).
+
 ### version 3.1.1 -- "2026-06-04"
 
 - optional error info can be added to jsonErrorResponse
