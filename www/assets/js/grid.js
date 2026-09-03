@@ -33,16 +33,64 @@
             $(this).closest('form').submit();
         });
 
-        const $forms = grid === undefined ? $('form.ujax') : $(grid);
+        // Create pagination buttons
+        const $pagination = $('ul.pagination', grid);
+        $pagination.each(function () {
+            const $pagination = $(this);
+            const $grid = $pagination.closest('form');
+            const currentPage = parseInt($('input[name="page"]', $grid).val());
+            let dx;
+            const distance = (dx = $pagination.data('distance')) === undefined ? 4 : dx;
+            const totalPages = $pagination.data('total-pages');
+            const addButton = function (pageNum, caption) {
+                if(caption===undefined) caption = pageNum;
+                const $li = $("<li><a href='?page="+pageNum+"' class='paginate' data-page='" + pageNum + "'>" + caption + "</a></li>");
+                if (pageNum === currentPage) $li.addClass('active');
+                $pagination.append($li);
+            }
+            // The [1] button if not displayed with the group
+            if (currentPage > distance + 1) {
+                addButton(1);
+            }
+            // The [...] button between the [1] and the first grouped page button
+            if (currentPage > distance + 2) {
+                // TODO: if [...] represents exactly a single number, it should be displayed as a button
+                addButton(Math.floor((1 + currentPage - distance) / 2), '...');
+            }
+            // Grouped numbered buttons from [currentPage - distance] to [currentPage + distance]
+            for (let i = currentPage - distance; i <= currentPage + distance; i++) {
+                if (i > 0 && i <= totalPages) {
+                    addButton(i);
+                }
+            }
+            // The [...] button between the last grouped page button and the [Last] button
+            if (currentPage < totalPages - distance - 1) {
+                addButton(Math.floor((totalPages + currentPage + distance) / 2), '...');
+            }
+            // The [Last] button if isn't displayed within the group
+            if (currentPage < totalPages - distance) {
+                addButton(totalPages);
+            }
+        });
+        $('ul.pagination li a.paginate', grid).on('click', function (e) {
+            e.preventDefault();
+            const $pagination = $(this).closest('ul.pagination');
+            const $grid = $pagination.closest('form');
+            const pageNum = $(this).data('page');
+            if($(this).parent().hasClass('disabled') || $(this).hasClass('disabled')) return false;
+            $('input[name="page"]', $grid).val(pageNum);
+            $grid.submit();
+            return false;
+        });
 
+        const $forms = grid === undefined ? $('form.ujax') : $(grid);
         $forms.on('submit', function (e) {
-            console.log('ujax submit...');
             e.preventDefault();
             const $form = $(this);
             let gridId = $form.attr('id');
             const url = $form.attr('action') || window.location.href.split('?')[0];
             const formData = $form.serialize();
-            console.log('Grid form data:', $form);
+            // console.log('Grid form data:', formData); // TODO: remove
 
             $.ajax({
                 type: 'GET',
@@ -51,8 +99,6 @@
                 success: function (response) {
                     const $response = $(response);
                     const $newForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId, $response);
-                    console.log('Form received successfully:', $newForm);
-                    $newForm.addClass('ujax-received');
                     $form.replaceWith($newForm);
                     const $replacedForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId);
                     initGrid($replacedForm);

@@ -136,7 +136,7 @@ class Grid extends Component
      * - the current page button with active state (always),
      * - _distance_ number (or less) of buttons after the current page,
      * - an optional [...] to indicate skipped pages,
-     * - a numbered button wih last page number (always, but may be the same as the current).
+     * - a numbered button with the last page number (always, but may be the same as the current).
      *
      * If the number of pages is not enough to display all the above, some of them are skipped
      *
@@ -146,8 +146,9 @@ class Grid extends Component
      * @param int $distance -- Number of buttons displayed before and after the current page
      * @return string
      * @throws Exception
+     * @deprecated -- moved to www/assetes/js/grid.js
      */
-    public function paginationLinks(int $currentPage, int $totalPages, string $baseUrl = null, int $distance = 4): string
+    public function paginationButtons(int $currentPage, int $totalPages, string $baseUrl = null, int $distance = 4): string
     {
         if ($totalPages <= 1) {
             return '';
