@@ -462,13 +462,13 @@ class BaseModel extends Component implements JsonSerializable
             if ($maxlength && count($value) > $maxlength) {
                 return $this->addError(
                     $fieldName,
-                    App::l('umvc', 'must have at most {maxlen} elements', ['maxlen' => $maxlength])
+                    App::l('umvc', 'must have at most {$maxlen} elements', ['maxlen' => $maxlength])
                 );
             }
             if ($minlength && count($value) < $minlength) {
                 return $this->addError(
                     $fieldName,
-                    App::l('umvc', 'must have at least {minlen} elements', ['minlen' => $minlength])
+                    App::l('umvc', 'must have at least {$minlen} elements', ['minlen' => $minlength])
                 );
             }
             return true;
@@ -480,13 +480,13 @@ class BaseModel extends Component implements JsonSerializable
         if ($maxlength && strlen($value) > $maxlength) {
             return $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be at most {maxlen} characters long', ['maxlen' => $maxlength])
+                App::l('umvc', 'must be at most {$maxlen} characters long', ['maxlen' => $maxlength])
             );
         }
         if ($minlength && strlen($value) < $minlength) {
             return $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be at least {minlen} characters long', ['minlen' => $minlength])
+                App::l('umvc', 'must be at least {$minlen} characters long', ['minlen' => $minlength])
             );
         }
         return true;
@@ -749,7 +749,7 @@ class BaseModel extends Component implements JsonSerializable
         $valid = ($min === null || $value >= $min) && ($max === null || $value <= $max);
         return $valid || $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be between {min} and {max}', ['min' => $min, 'max' => $max])
+                App::l('umvc', 'must be between {$min} and {$max}', ['min' => $min, 'max' => $max])
             );
     }
 
