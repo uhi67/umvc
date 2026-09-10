@@ -201,7 +201,9 @@ class Column extends Component
         }
         $filterCellAttributes = [];
         if ($this->filterHint) {
-            $filterCellAttributes['title'] = $this->filterHint;
+            $result = Html::tag('div', $result . Html::tag('i', '', ['class' => 'fa fa-info-circle hint']), ['class' => 'filter-box']);
+            $content = Html::tag('pre', $this->filterHint);
+            $result .= Html::tag('div', $content, ['class' => "hint-popup hidden showdown hint-close", 'title' => 'Click to close']);
         }
         return Html::tag('td', $result, $filterCellAttributes);
     }
