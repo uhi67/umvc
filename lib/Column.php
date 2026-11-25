@@ -183,7 +183,11 @@ class Column extends Component
             } else {
                 // The default filter cell content is an input filed preceded with an optional icon.
                 $result = $this->field && $this->filter
-                    ? sprintf('<input name="%s" value="%s" class="grid-filter" />', $fieldName, $searchValue)
+                    ? sprintf(
+                        '<input name="%s" value="%s" class="grid-filter" />',
+                        htmlspecialchars($fieldName, ENT_QUOTES),
+                        htmlspecialchars((string)$searchValue, ENT_QUOTES)
+                    )
                     : '';
                 if ($this->searchIcon) {
                     if ($this->searchIcon === true) {
@@ -282,7 +286,7 @@ class Column extends Component
         $orderIcon = '<i class="fa ' . $c . '"></i>';
         $value = $actualColumnDir ? $actualColumnDir . ';' . $actualColumnPriority : '';
         $disabled = $value ? '' : ' disabled';
-        $orderInput = '<input type="hidden" name="orders[' . $this->field . ']" value="' . $value . '"' . $disabled . '>';
+        $orderInput = '<input type="hidden" name="orders[' . htmlspecialchars($this->field, ENT_QUOTES) . ']" value="' . htmlspecialchars($value, ENT_QUOTES) . '"' . $disabled . '>';
         return $orderSerial . $orderIcon . $orderInput;
     }
 }

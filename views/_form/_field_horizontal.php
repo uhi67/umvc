@@ -29,7 +29,7 @@ $hasErrors = $field->error ? 'has-error' : '';
     <?php endif; ?>
     <div class="<?= $field->form->wrapperClass ?>">
         <?= $field->renderInput(); ?>
-        <div class="field-error"><?= $field->error ?></div>
+        <div class="field-error"><?= htmlspecialchars((string)$field->error, ENT_QUOTES) ?></div>
         <div class="field-hint"><?= $field->hint ?></div>
     </div>
 </div>
