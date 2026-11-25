@@ -115,6 +115,17 @@ class App extends Component
     public string $locale = 'en-GB';
     /** @var string[] $classPath -- The path of the actually executed Controller including controller name, see also {@see Controller::$classPath} */
     public ?array $classPath = null;
+    /**
+     * @var bool $csrfValidation -- opt-in CSRF protection (default false for backward compatibility).
+     * If true:
+     *  - non-safe (not GET/HEAD/OPTIONS) requests must send a valid token in the `$csrfParam` field or in the
+     *    `X-CSRF-Token` header, otherwise the controller rejects them (see {@see Controller::$enableCsrfValidation});
+     *  - the automatic `?logout` (see {@see AuthManager::$autoUrl}) works only via a POST request with a valid token.
+     * Put the token into the forms with {@see App::csrfInput()} or {@see Form::csrfField()}.
+     */
+    public bool $csrfValidation = false;
+    /** @var string $csrfParam -- name of the POST field (and the session key) holding the CSRF token */
+    public string $csrfParam = '_csrf';
 
     /** @var Component[]|null $_components -- the configured components */
     private ?array $_components = null;
@@ -154,7 +165,7 @@ class App extends Component
         error_reporting(E_ALL);
 
         // Other configurable settings
-        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath'];
+        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath', 'csrfValidation', 'csrfParam'];
         foreach ($configurables as $key) {
             if (array_key_exists($key, $this->config)) {
                 $this->$key = $this->config[$key];
@@ -866,6 +877,67 @@ class App extends Component
     }
 
     /**
+     * Returns the CSRF token of the current session (creates one if not exists yet)
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function getCsrfToken(): string
+    {
+        $token = $this->session->get($this->csrfParam);
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set($this->csrfParam, $token);
+        }
+        return $token;
+    }
+
+    /**
+     * Returns a hidden input containing the CSRF token. Put it into all non-GET forms.
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfInput(): string
+    {
+        return '<input type="hidden" name="' . htmlspecialchars($this->csrfParam, ENT_QUOTES) .
+            '" value="' . htmlspecialchars($this->getCsrfToken(), ENT_QUOTES) . '">';
+    }
+
+    /**
+     * Returns a meta tag containing the CSRF token for the AJAX requests (send it in the `X-CSRF-Token` header)
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfMetaTag(): string
+    {
+        return '<meta name="csrf-token" content="' . htmlspecialchars($this->getCsrfToken(), ENT_QUOTES) . '">';
+    }
+
+    /**
+     * Returns true if the request method is safe (cannot change state), so it needs no CSRF token
+     *
+     * @return bool
+     */
+    public static function isSafeRequestMethod(): bool
+    {
+        return in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), ['GET', 'HEAD', 'OPTIONS'], true);
+    }
+
+    /**
+     * Checks the CSRF token sent in the request (POST field or `X-CSRF-Token` header) against the session.
+     *
+     * @return bool
+     */
+    public function validateCsrfToken(): bool
+    {
+        $expected = $this->session->get($this->csrfParam);
+        $token = $_POST[$this->csrfParam] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+        return is_string($expected) && $expected !== '' && is_string($token) && hash_equals($expected, $token);
+    }
+
+    /**
      * Requires login for this page. Can be called from any controller action.
      * Returns false if the user already logged in!
      *
@@ -1284,7 +1356,12 @@ class App extends Component
     public function login(?UserInterface $userModel): ?UserInterface
     {
         $this->_user = $userModel;
-        $this->session->set('uid', $userModel?->getUserId());
+        $uid = $userModel?->getUserId();
+        // New session ID if the logged-in user changes (prevents session fixation)
+        if ((string)$this->session->get('uid') !== (string)$uid) {
+            $this->session->regenerateId();
+        }
+        $this->session->set('uid', $uid);
         return $userModel;
     }
 

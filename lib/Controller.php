@@ -39,6 +39,11 @@ class Controller extends BaseController
     public array $assets = [];
     /** @var string|null $classPath -- the controller id path for controller Id property */
     public ?string $classPath = null;
+    /**
+     * @var bool $enableCsrfValidation -- set false to disable the CSRF check in this controller (e.g. for external callbacks).
+     * Effective only if {@see App::$csrfValidation} is enabled.
+     */
+    public bool $enableCsrfValidation = true;
 
     public function init(): void
     {
@@ -101,6 +106,10 @@ class Controller extends BaseController
 
         // Call the action method with the required parameters from the request
         if ($methodName) {
+            if ($this->app->csrfValidation && $this->enableCsrfValidation
+                && !App::isSafeRequestMethod() && !$this->app->validateCsrfToken()) {
+                throw new Exception('Invalid or missing CSRF token', HTTP::HTTP_BAD_REQUEST);
+            }
             if (!$this->beforeAction()) {
                 return HTTP::HTTP_FORBIDDEN;
             } // Silently failed

@@ -4,6 +4,7 @@
 namespace educalliance\umvc;
 
 use Exception;
+use Psr\Log\LogLevel;
 use Throwable;
 
 /**
@@ -62,9 +63,16 @@ abstract class AuthManager extends Component
     public function prepare(): void
     {
         if ($this->autoUrl) {
-            // Manage logout request
+            // Manage logout request (in CSRF-protected mode only via POST with a valid token)
             if (array_key_exists('logout', $_REQUEST)) {
-                $this->logout();
+                $app = $this->parent;
+                if (!($app instanceof App && $app->csrfValidation)) {
+                    $this->logout();
+                } elseif (!App::isSafeRequestMethod() && $app->validateCsrfToken()) {
+                    $this->logout();
+                } else {
+                    App::log(LogLevel::WARNING, 'Logout request ignored: POST with a valid CSRF token is required');
+                }
             }
 
             // Manage login request

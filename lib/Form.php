@@ -108,4 +108,15 @@ class Form extends Component
         ], $options));
         return $field->render();
     }
+
+    /**
+     * Renders the hidden CSRF token field. Put it into every non-GET form (required if {@see App::$csrfValidation} is on).
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfField(): string
+    {
+        return App::$app->csrfInput();
+    }
 }
