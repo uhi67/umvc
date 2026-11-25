@@ -27,7 +27,7 @@ use Throwable;
  * @property string|array $from -- Model class or model list for the FROM clause
  * @property array $joins  -- list of JOINS as [alias=>[model, join-type, condition, ...], ...] condition is a `mainField=>foreignField` associative pair, or any numeric-indexed other expression
  * @property array $where -- expression of WHERE conditions in SELECT, DELETE or UPDATE
- * @property array|string|null $orders {@see Query::getOrders, Query::setOrders()}
+ * @property array|string|Expression|null $orders {@see Query::getOrders, Query::setOrders()}
  * @property array $groups
  * @property int|null $limit
  * @property int|null $offset
@@ -127,7 +127,7 @@ class Query extends Component
     /** @var array|mixed $_where - expression of WHERE conditions in SELECT, DELETE or UPDATE */
     private mixed $_where = null;
     /** @var array|string|null $_orders - expression list of ORDERS clause in SELECT. Does not use automatic alias of the main table! */
-    private array|string|null $_orders = null;
+    private array|string|Expression|null $_orders = null;
     /** @var array $_groups - expression list of ORDERS clause in SELECT. Does not use automatic alias of the main table! */
     private array $_groups = [];
     /** @var int|null $_limit - LIMIT part of SELECT */
@@ -211,6 +211,44 @@ class Query extends Component
             }, explode('.', $fieldName)));
         }
         return $this->quoteSingleName($fieldName);
+    }
+
+    /**
+     * Returns true if the connection of the query is in strict expression mode (see {@see Connection::$strictExpressions})
+     */
+    public function isStrict(): bool
+    {
+        return $this->connection?->strictExpressions ?? false;
+    }
+
+    /**
+     * Throws an exception if a raw SQL string is used in strict expression mode
+     *
+     * @throws Exception
+     */
+    protected function assertRawAllowed(string $sql): void
+    {
+        if ($this->isStrict()) {
+            throw new Exception(
+                'Raw SQL string is not allowed in strict expression mode, use an Expression object: ' . mb_substr($sql, 0, 40)
+            );
+        }
+    }
+
+    /**
+     * Returns a properly quoted literal value as an Expression, usable in all expression modes.
+     * Numeric strings are quoted the same way as {@see buildExpression()} does.
+     *
+     * @param float|int|string|null $value
+     * @return Expression
+     */
+    public function quotedLiteral(float|int|string|null $value): Expression
+    {
+        $quoted = $this->connection->quoteValue($value);
+        if (is_string($quoted) && is_numeric($quoted)) {
+            $quoted = "'" . $quoted . "'";
+        }
+        return new Expression((string)$quoted);
     }
 
     /**
@@ -405,7 +443,7 @@ class Query extends Component
      * @param array|string $orderExpressionList -- numeric indexed array of strings or [fieldName, order direction, nulls]
      * @return $this
      */
-    public function orderBy(array|string $orderExpressionList = []): static
+    public function orderBy(array|string|Expression $orderExpressionList = []): static
     {
         $this->orders = $orderExpressionList;
         $this->_sql = null;
@@ -612,7 +650,7 @@ class Query extends Component
         return $this->_groups;
     }
 
-    public function setOrders(array|string|null $orders): static
+    public function setOrders(array|string|Expression|null $orders): static
     {
         $this->invalidateResults();
         $this->_orders = $orders;
@@ -620,7 +658,7 @@ class Query extends Component
         return $this;
     }
 
-    public function getOrders(): array|string|null
+    public function getOrders(): array|string|Expression|null
     {
         return $this->_orders;
     }
@@ -985,7 +1023,7 @@ class Query extends Component
             $query = clone $this;
             $query->orders = null;
         }
-        $query->select('(count(*))');
+        $query->select([new Expression('(count(*))')]);
         return $this->_count = $query->scalar;
     }
 
@@ -1585,6 +1623,9 @@ class Query extends Component
         if ($condition === false) {
             return ' WHERE false';
         }
+        if ($condition instanceof Expression) {
+            return ' WHERE ' . $condition->sql;
+        }
         if (!is_array($condition)) {
             $pk = call_user_func(array($this->modelClass, 'primaryKey')); // returns an array of field names
             if (count($pk) > 1) {
@@ -1654,6 +1695,10 @@ class Query extends Component
      *
      * All subexpressions will be evaluated recursively.
      *
+     * An {@see Expression} object is always inserted as raw SQL.
+     * In strict expression mode ({@see Connection::$strictExpressions}) strings beginning with `(`, `'` or `E'`
+     * and function names containing non-identifier characters are rejected: raw SQL must be an {@see Expression}.
+     *
      * @param mixed $expression
      * @param string|null $alias -- optional alias for the main model
      * @param integer|null $precedence -- whether it's necessary to use parenthesis with operator below this level.: 0=always, null=never
@@ -1665,6 +1710,9 @@ class Query extends Component
     {
         if (is_null($expression)) {
             return 'NULL';
+        }
+        if ($expression instanceof Expression) {
+            return $expression->sql;
         }
         if (is_null($precedence)) {
             $precedence = 999;
@@ -1685,12 +1733,14 @@ class Query extends Component
             $expression = trim($expression);
             $c = substr($expression, 0, 1);
             if ($c == '(') {
+                $this->assertRawAllowed($expression);
                 if (str_ends_with($expression, ')')) {
                     return $expression;
                 }
                 throw new Exception('Invalid expression: missing `)`');
             }
             if ($c == "'" || $c == "E" && substr($expression, 1, 1) == "'") {
+                $this->assertRawAllowed($expression);
                 if (str_ends_with($expression, "'")) {
                     return $expression;
                 }
@@ -1733,10 +1783,14 @@ class Query extends Component
                 } else {
                     $op = array_shift($expression);
                 }
+                if ($op instanceof Expression) {
+                    return $op->sql;
+                }
                 if (str_starts_with($op, '[') || str_starts_with($op, '\'')) {
                     throw new Exception('Invalid operator: ' . $op);
                 }
                 if (str_starts_with($op, '(')) {
+                    $this->assertRawAllowed($op);
                     if (str_ends_with($op, ')')) {
                         return $op;
                     }
@@ -1845,6 +1899,9 @@ class Query extends Component
                 }
                 // Function call
                 if (str_ends_with($op, '()')) {
+                    if ($this->isStrict() && !preg_match('~^[A-Za-z_]\w*(\.[A-Za-z_]\w*)?\(\)$~', $op)) {
+                        throw new Exception('Invalid function name in strict expression mode: ' . mb_substr($op, 0, 40));
+                    }
                     $db = $this;
                     return substr($op, 0, -1) . implode(', ', array_map(function ($x) use ($alias, $db) {
                             return $db->buildExpression($x, $alias);
@@ -2127,12 +2184,12 @@ class Query extends Component
      * @return string -- an 'ORDER BY ...' clause or empty string
      * @throws Exception  -- if the '$orders' parameter or any of the orders is invalid
      */
-    public function buildOrders(array|string|null $orders, string $alias = null): string
+    public function buildOrders(array|string|Expression|null $orders, string $alias = null): string
     {
         if (is_null($orders)) {
             return '';
         }
-        if (is_string($orders)) {
+        if (is_string($orders) || $orders instanceof Expression) {
             $orders = array($orders);
         }
         if (!is_array($orders)) {
@@ -2158,10 +2215,14 @@ class Query extends Component
      * @return string -- the SQL fragment to be placed after the 'ORDER BY' or empty if no elements in orders.
      * @throws Exception -- if the $orders parameter or any of the orders is invalid
      */
-    public function buildOrderList(array|string $orders, string $alias = null): string
+    public function buildOrderList(array|string|Expression $orders, string $alias = null): string
     {
+        if ($orders instanceof Expression) {
+            return $orders->sql;
+        }
         if (is_string($orders)) {
             if (str_starts_with($orders, '(')) {
+                $this->assertRawAllowed($orders);
                 return $orders;
             }
             $orders = [$orders];
@@ -2198,9 +2259,11 @@ class Query extends Component
     /**
      * Builds an order item for ORDER BY part
      *
-     * @param array|string $o -- (literal) or fieldName or array(fieldName, order direction, nulls)
-     *  - simple string beginning with '(' will be used literally,
-     *  - all other simple string is a field name
+     * @param array|string|Expression $o -- (literal) or fieldName or array(fieldName, order direction, nulls)
+     *  - an Expression object will be used literally
+     *  - simple string beginning with '(' will be used literally (not allowed in strict expression mode),
+     *  - all other simple string is a field name, optionally followed by ASC|DESC and/or NULLS FIRST|LAST.
+     *    A comma-separated list of such items is also accepted.
      *  - order direction: ORDER_ASC (default), ORDER_DESC
      *  - nulls: NULLS_FIRST (default), NULLS_LAST
      * @param string|null $alias -- optional alias for the model, used for field names
@@ -2208,22 +2271,39 @@ class Query extends Component
      * @return string -- an item for ORDER BY, without separator comma
      * @throws Exception -- if the order is empty, a closing parenthesis is missing or failed to build (invalid)
      */
-    public function buildOrder(array|string $o, string $alias = null): string
+    public function buildOrder(array|string|Expression $o, string $alias = null): string
     {
+        if ($o instanceof Expression) {
+            return $o->sql;
+        }
         if (empty($o)) {
             throw new Exception('Empty order item.');
         }
         if (is_string($o)) {
+            $o = trim($o);
             if (str_starts_with($o, '(')) {
+                $this->assertRawAllowed($o);
                 if (!str_ends_with($o, ')')) {
                     throw new Exception("Missing closing parenthesis in order item '$o'");
                 }
                 return substr($o, 1, -1);
             }
-            if (str_contains($o, ' ')) {
-                $words = explode(' ', trim($o));
-                $words[0] = $this->buildFieldName($words[0], $alias);
-                return implode(' ', $words);
+            // Comma-separated list of order items
+            if (str_contains($o, ',')) {
+                return implode(', ', array_map(function ($item) use ($alias) {
+                    return $this->buildOrder($item, $alias);
+                }, explode(',', $o)));
+            }
+            // Field name with optional direction and nulls modifiers. Nothing else is allowed after the field name.
+            if (preg_match('/\s/', $o)) {
+                $words = preg_split('/\s+/', $o, 2);
+                if (!preg_match('/^(?:(ASC|DESC)(?:\s+NULLS\s+(FIRST|LAST))?|NULLS\s+(FIRST|LAST))$/i', $words[1], $mm)) {
+                    throw new Exception('Invalid order modifier: ' . mb_substr($words[1], 0, 40));
+                }
+                $direction = strtoupper($mm[1] ?? '');
+                $nulls = strtoupper(($mm[2] ?? '') ?: ($mm[3] ?? ''));
+                $modifier = trim($direction . ($nulls ? ' NULLS ' . $nulls : ''));
+                return $this->buildFieldName($words[0], $alias) . ' ' . $modifier;
             }
             return $this->buildFieldName($o, $alias);
         }
@@ -2382,6 +2462,7 @@ class Query extends Component
     public function buildValues(Query|array|string|null $values, int $number = null): string
     {
         if (is_string($values)) {
+            $this->assertRawAllowed($values);
             return $values;
         }
         if (is_array($values)) {
@@ -2530,7 +2611,7 @@ class Query extends Component
      * @return string
      * @throws Exception
      */
-    public function buildFieldName(Query|array|string $name, string $prefix = null, string $output = null): string
+    public function buildFieldName(Query|array|string|Expression $name, string $prefix = null, string $output = null): string
     {
         return $this->buildFieldNameValue($name, $prefix) . ($output ? ' AS ' . $this->quoteSingleName($output) : '');
     }
@@ -2544,7 +2625,7 @@ class Query extends Component
      * @return float|int|array|string
      * @throws Exception
      */
-    public function buildFieldNameValue(array|string|Query|int $name, string $prefix = null): float|int|array|string
+    public function buildFieldNameValue(array|string|Query|int|Expression $name, string $prefix = null): float|int|array|string
     {
         if (is_array($name)) {
             return $this->buildExpression($name, $prefix);
@@ -2553,6 +2634,9 @@ class Query extends Component
             $field = '(' . $name->buildSelect() . ')';
             $this->_params = array_merge($this->_params, $name->params);
             return $field;
+        }
+        if ($name instanceof Expression) {
+            return $name->sql;
         }
         if (is_object($name)) {
             throw new Exception('invalid field definition');
@@ -2564,9 +2648,11 @@ class Query extends Component
             return $name;
         }
         if (str_starts_with($name, "'") && str_ends_with($name, "'")) {
+            $this->assertRawAllowed($name);
             return $name;
         }
         if (str_starts_with($name, '(') && str_ends_with($name, ')')) {
+            $this->assertRawAllowed($name);
             return $name;
         }
         if (!str_contains($name, '.') && $prefix) {
@@ -2629,7 +2715,7 @@ class Query extends Component
     {
         if ($value !== '' && $value !== null) {
             $patternName = AppHelper::toNameID($field, '_', '');
-            $patternExpression = ['concat()', "'%'", ['lower()', ':' . $patternName], "'%'"];
+            $patternExpression = ['concat()', new Expression("'%'"), ['lower()', ':' . $patternName], new Expression("'%'")];
             $this->andWhere(['LIKE', ['lower()', $field], $patternExpression], [$patternName => $value]);
         }
         return $this;
@@ -2674,12 +2760,12 @@ class Query extends Component
                 $foreignIdField = $foreignClass::primaryKey();
             }
             $patternName = AppHelper::toNameID($field, '_', '');
-            $patternExpression = ['concat()', "'%'", ['lower()', ':' . $patternName], "'%'"];
+            $patternExpression = ['concat()', new Expression("'%'"), ['lower()', ':' . $patternName], new Expression("'%'")];
             $candidatesQuery = $foreignClass::createQuery()
                 ->where(['LIKE', ['lower()', $foreignValueField], $patternExpression],
                     [$patternName => $this->literal($value)])
                 ->select($foreignIdField);
-            $this->andWhere(['IN', $field, array_map([$this->connection, 'quoteValue'], $candidatesQuery->column)]);
+            $this->andWhere(['IN', $field, array_map(fn($v) => $this->quotedLiteral($v), $candidatesQuery->column)]);
         }
         return $this;
     }
@@ -2716,7 +2802,7 @@ class Query extends Component
                     $referenceValues[] = $referredModel->$foreignIdField;
                 }
             }
-            return $this->andWhere(['IN', $field, array_map([$this->connection, 'quoteValue'], $referenceValues)]);
+            return $this->andWhere(['IN', $field, array_map(fn($v) => $this->quotedLiteral($v), $referenceValues)]);
         }
         return $this;
     }
@@ -2800,7 +2886,7 @@ class Query extends Component
         if (preg_match('~^(<=?|>=)\s*(' . $dp . ')$~', $value, $mm)) {
             $d = trim($mm[2]);
             if ($d) {
-                return [$mm[1], $field, $this->connection->quoteValue($d)];
+                return [$mm[1], $field, $this->quotedLiteral($d)];
             }
         } // "> date" formats
         elseif (preg_match('~^>\s*(' . $dp . ')$~', $value, $mm) || preg_match(
@@ -2810,7 +2896,7 @@ class Query extends Component
             )) {
             $d = trim($mm[1]);
             if ($d) {
-                return ['>', $field, $this->connection->quoteValue($d)];
+                return ['>', $field, $this->quotedLiteral($d)];
             }
         } // "date -- date" formats
         elseif (preg_match('~^(' . $dp . ')(\s*<\s*|\s+-\s+|\s*--\s*)(' . $dp . ')$~', $value, $mm)) {
@@ -2819,14 +2905,14 @@ class Query extends Component
             if ($d1 && $d2) {
                 return [
                     'and',
-                    ['>', $field, $this->connection->quoteValue($d1)],
-                    ['<', $field, $this->connection->quoteValue($d2)]
+                    ['>', $field, $this->quotedLiteral($d1)],
+                    ['<', $field, $this->quotedLiteral($d2)]
                 ];
             }
         }
 
         // Default: pattern ~ formatted date
-        return ['rlike', $field, $this->connection->quoteValue($value)];
+        return ['rlike', $field, $this->quotedLiteral($value)];
     }
 
     /**
@@ -2864,14 +2950,14 @@ class Query extends Component
                 [
                     'between',
                     $field,
-                    $this->connection->quoteValue($matches[1]),
-                    $this->connection->quoteValue($matches[2])
+                    $this->quotedLiteral($matches[1]),
+                    $this->quotedLiteral($matches[2])
                 ]
             );
         }
         if (preg_match('~^\s*(\d+)\s*<\s*(\d+)\s*$~', $value, $matches)) {
-            return $this->andWhere(['>', $field, $this->connection->quoteValue($matches[1])])->andWhere(
-                ['<', $field, $this->connection->quoteValue($matches[2])]
+            return $this->andWhere(['>', $field, $this->quotedLiteral($matches[1])])->andWhere(
+                ['<', $field, $this->quotedLiteral($matches[2])]
             );
         }
         if (preg_match('/^(<>|>=|>|<=|<|=)/', $value, $matches)) {
@@ -2880,6 +2966,6 @@ class Query extends Component
         } else {
             $operator = '=';
         }
-        return $this->andWhere([$operator, $field, $this->connection->quoteValue($value)]);
+        return $this->andWhere([$operator, $field, $this->quotedLiteral($value)]);
     }
 }

@@ -52,6 +52,13 @@ abstract class Connection extends Component
     public ?string $migrationTable = null;
     /** @var array|null $params -- optional parameters for SQL migrations */
     public ?array $params = null;
+    /**
+     * @var bool $strictExpressions -- strict expression mode of the {@see Query} builder.
+     * If true, plain strings are never treated as raw SQL (e.g. `'(...)'`, `"'literal'"`, function names with
+     * non-identifier characters, raw VALUES string); raw SQL must be passed as an {@see Expression} object.
+     * Default is false for backward compatibility. Enable it in the `db` component configuration.
+     */
+    public bool $strictExpressions = false;
 
     /** @var PDO|null $_pdo -- the original PDO connection. Empty if not yet connected. */
     protected ?PDO $_pdo = null; // Note: must be protected because descendant classes must use it in the reset() method.

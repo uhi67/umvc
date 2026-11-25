@@ -737,12 +737,9 @@ class Model extends BaseModel
                 $existingInstance = static::getOne($values);
             } else {
                 // If already saved, itself must be ignored
+                // Associative [fieldName=>value] conditions are built with bound parameters
                 $existingInstance = static::getOne(
-                    array_merge(
-                        ['and'],
-                        $this->connection->quoteValues($this->getAttributes($fieldNames)),
-                        [['not', [$this->connection->quoteValues($this->getOldPrimaryKey(true))]]]
-                    ),
+                    ['and', $this->getAttributes($fieldNames), ['not', $this->getOldPrimaryKey(true)]],
                     $this->connection
                 );
             }

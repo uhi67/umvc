@@ -1,0 +1,27 @@
+name: Unit tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags are needed for `git describe` in the test-runner
+
+      - name: Run unit tests (docker compose test-runner + test-db)
+        run: bash run-tests.sh --build
+
+      - name: Show database logs on failure
+        if: failure()
+        run: docker compose --file tests/docker-compose.yml logs test-db
+
+      - name: Stop the test stack
+        if: always()
+        run: docker compose --file tests/docker-compose.yml down --volumes
