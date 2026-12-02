@@ -2153,7 +2153,7 @@ class Query extends Component
             return $result;
         }
         if (!is_array($list)) {
-            throw new Exception('Invalid expression list', $list);
+            throw new Exception('Invalid expression list, got ' . gettype($list));
         }
         $db = $this;
         return implode(', ', array_map(function ($expression) use ($alias, $db) {
@@ -2473,12 +2473,12 @@ class Query extends Component
                     throw new Exception("#$index: Null values row.");
                 }
                 if (!is_array($valueList)) {
-                    throw new Exception("#$index: Invalid values row. Values must contain arrays.", $valueList);
+                    throw new Exception("#$index: Invalid values row. Values must contain arrays, got " . gettype($valueList) . ".");
                 }
                 $n0 = count($valueList);
                 $n = $number ?: $n0; // The actual number of values to be inserted
                 if ($n0 > $n) {
-                    throw new Exception("Too many values in the list #$index. $n0>$n", array($number, $valueList));
+                    throw new Exception("Too many values in the list #$index. $n0>$n: " . json_encode($valueList));
                 }
                 for ($i = 0; $i < $n; $i++) {
                     $result .= ($i >= $n0) ? 'NULL' : $this->connection->quoteValue($valueList[$i]);
@@ -2498,7 +2498,7 @@ class Query extends Component
             return $values->sql;
         }
         $type = gettype($values);
-        throw new Exception("Invalid datatype ($type) for values part.", $values);
+        throw new Exception("Invalid datatype ($type) for values part.");
     }
 
     /**

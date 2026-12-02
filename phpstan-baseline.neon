@@ -157,12 +157,6 @@ parameters:
 			path: lib/ArrayHelper.php
 
 		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/ArrayHelper.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between ''unvisited'' and ''unvisited'' will always evaluate to true\.$#'
 			identifier: identical.alwaysTrue
 			count: 1
@@ -487,18 +481,6 @@ parameters:
 			path: lib/Model.php
 
 		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/Model.php
-
-		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/Model.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between string\|null and false will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -567,18 +549,6 @@ parameters:
 		-
 			message: '#^Offset 1 on array\{0\: non\-falsy\-string, 1\: non\-falsy\-string, 2\?\: non\-falsy\-string\}\|array\{non\-falsy\-string, '''', '''', non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: lib/Query.php
-
-		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, array\<int, array\<mixed, mixed\>\|int\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/Query.php
-
-		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: lib/Query.php
 

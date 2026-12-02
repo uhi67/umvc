@@ -277,7 +277,7 @@ class ArrayHelper
     ): array {
         $result = array();
         if (!is_iterable($objects)) {
-            throw new Exception('`Objects` must be iterable', gettype($objects));
+            throw new Exception('`Objects` must be iterable, got ' . gettype($objects));
         }
         foreach ($objects as $key => $obj) {
             if ($indexProp === null) {

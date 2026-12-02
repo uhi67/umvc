@@ -118,7 +118,7 @@ class Model extends BaseModel
     {
         $tableName = static::tableName();
         if ($tableName == 'model') {
-            throw new Exception('Use derived models instead of Model', $tableName);
+            throw new Exception("Use derived models instead of Model (table name: '$tableName')");
         }
 
         $metadata = static::tableMetaData();
@@ -361,7 +361,7 @@ class Model extends BaseModel
         }
         $condition = $this->getOldPrimaryKey(true);
         if (!$condition) {
-            throw new Exception("No primary key: ", json_encode($this->attributes));
+            throw new Exception("No primary key: " . json_encode($this->attributes));
         }
         $success = static::updateAll($values, $condition, $this->connection, $this->lastQuery);
 
