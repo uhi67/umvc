@@ -357,7 +357,7 @@ class Query extends Component
      * For repeating table names, you must supply unique aliases, unless the generated SQL will not be valid.
      *
      * @param array $joinList -- [alias=>[foreignModel, joinType, condition, ...], ...]
-     * @return Query
+     * @return static
      */
     public function join(array $joinList): static
     {
@@ -385,7 +385,7 @@ class Query extends Component
      *
      * @param mixed $expression
      * @param array $params
-     * @return Query
+     * @return static
      */
     public function where(mixed $expression, array $params = []): static
     {
@@ -407,7 +407,7 @@ class Query extends Component
      *
      * @param mixed $expression
      * @param array $params
-     * @return Query
+     * @return static
      */
     public function andWhere(mixed $expression, array $params = []): static
     {
@@ -1004,7 +1004,7 @@ class Query extends Component
      *
      * @return int
      * @throws Exception
-     * @var bool $full -- if true, all fields of the query are preserved; otherwise only the count(*) is returned (default).
+     * @param bool $full -- if true, all fields of the query are preserved; otherwise only the count(*) is returned (default).
      */
     public function getCount(bool $full = false): int
     {
@@ -1121,7 +1121,7 @@ class Query extends Component
      * Set the connection for the Query. Chainable.
      *
      * @param Connection $connection
-     * @return $this
+     * @return static
      */
     public function connect(Connection $connection): static
     {
@@ -1385,7 +1385,7 @@ class Query extends Component
      * Invalidates all computed result properties of the Query.
      * Called when the Query has been changed its SQL string or binding
      *
-     * @return Query
+     * @return static
      */
     public function invalidateResults(): static
     {
@@ -2572,7 +2572,7 @@ class Query extends Component
         $number = count($fields);
         $prefix = $forceAlias ? $alias : null;
         $aliases = array_keys($fields);
-        return implode(', ', array_map(function ($f, $a, $i) use ($prefix, $fields, $aliases) {
+        return implode(', ', array_map(function ($f, $a, $i) use ($prefix, $fields) {
             $db = $this;
             $output = is_integer($a) ? '' : $a;
             // Auto output alias-prefixed field-name if similar field-name exists before it's index
@@ -2726,7 +2726,7 @@ class Query extends Component
      *
      * @param string|null $value
      * @param string $field
-     * @return Query
+     * @return static
      */
     public function filterIs(?string $value, string $field): static
     {
@@ -2745,7 +2745,7 @@ class Query extends Component
      * @param string|Model $foreignClass -- the referred Model
      * @param string $foreignValueField -- the "name" field to search in the foreign table
      * @param string|null $foreignIdField -- default is the primary key: works only with a single primary key
-     * @return Query
+     * @return static
      * @throws Exception
      */
     public function filterInReferred(

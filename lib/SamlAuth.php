@@ -50,7 +50,7 @@ class SamlAuth extends AuthManager
     /**
      * Initializes the object.
      *
-     * @throws
+     * @throws Exception
      */
     public function init(): void
     {
@@ -260,11 +260,11 @@ class SamlAuth extends AuthManager
         ) {
             return $attributeName;
         }
-        if (static::$_template) {
-            $t = static::$_template;
+        if (self::$_template) {
+            $t = self::$_template;
         } else {
             $globalConfig = Configuration::getInstance();
-            $t = (static::$_template = new Template($globalConfig, 'status.php'));
+            $t = (self::$_template = new Template($globalConfig, 'status.php'));
 
             if (method_exists('\SimpleSAML\Locale\Language', 'setLanguage')) {
                 $t->getTranslator()->getLanguage()->setLanguage(substr($la, 0, 2), false);

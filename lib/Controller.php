@@ -240,14 +240,14 @@ class Controller extends BaseController
      * @param string $error -- The error message
      * @param string $format -- HTML: displays a HTML error page; JSON: returns a JSON error response
      * @param int $status
-     * @return int
+     * @return string -- the JSON response
      * @throws Exception -- in the case of HTML (Exception will be caught and displayed as HTML)
      */
     public function errorResponse(
         string $error,
         string $format = 'HTML',
         int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR
-    ): int {
+    ): string {
         if ($format == 'JSON') {
             return $this->jsonErrorResponse($error, $status);
         }

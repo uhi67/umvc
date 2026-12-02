@@ -33,13 +33,25 @@
     "codeception/lib-innerbrowser": "^4.0.6",
     "codeception/module-rest": "^3.4.1",
     "phpmailer/phpmailer": "^6.12",
-    "simplesamlphp/simplesamlphp": "2.4.5"
+    "simplesamlphp/simplesamlphp": "2.4.5",
+    "phpstan/phpstan": "^2.1"
   },
   "suggest": {
     "phpmailer/phpmailer": "*",
     "simplesamlphp/simplesamlphp": "*"
   },
   "scripts": {
+    "lint": "@php tests/lint.php",
+    "phpstan": "@php vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
+    "check": [
+      "@lint",
+      "@phpstan"
+    ]
+  },
+  "scripts-descriptions": {
+    "lint": "Checks the PHP syntax of all source files (php -l)",
+    "phpstan": "Runs PHPStan static analysis (level 5, see phpstan.neon)",
+    "check": "Runs all static checks (lint + phpstan)"
   },
   "autoload": {
     "psr-4": {

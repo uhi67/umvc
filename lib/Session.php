@@ -160,7 +160,7 @@ class Session extends Component
                 $a[$var] = '';
             } else {
                 $var = static::gettoch($s, '|');
-                $a[$var] = static::getvarvalue($s);
+                $a[$var] = self::getvarvalue($s);
             }
         }
         return $a;
@@ -224,7 +224,7 @@ class Session extends Component
                 // elements
                 $v = [];
                 for ($i = 0; $i < $n; $i++) {
-                    $v[] = static::getvarvalue($s);
+                    $v[] = self::getvarvalue($s);
                 }
                 static::gettoch($s, '}');  // remainder
                 break;

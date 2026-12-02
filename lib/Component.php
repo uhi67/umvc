@@ -222,13 +222,14 @@ abstract class Component
     /**
      * Configures an object with the initial property values.
      *
-     * @param Component $object the object to be configured
+     * @template T of Component
+     * @param T $object the object to be configured
      * @param array|null $config the property initial values given in terms of name-value pairs.
      *
-     * @return static the object itself
+     * @return T the object itself
      * @throws Exception -- when the $config is not an array or null
      */
-    public static function configure(Component $object, array|null $config = null): static
+    public static function configure(Component $object, array|null $config = null): Component
     {
         if ($config === null) {
             return $object;
@@ -287,19 +288,19 @@ abstract class Component
     public static function create(string|array|callable $type, array $params = array()): object
     {
         if (is_string($type)) {
-            return static::createClass($type, $params);
+            return self::createClass($type, $params);
         } elseif (is_array($type) && isset($type['class'])) {
             $class = $type['class'];
             unset($type['class']);
-            return static::createClass($class, $type);
+            return self::createClass($class, $type);
         } elseif (is_array($type) && isset($type[0])) {
             $class = $type[0];
             unset($type[0]);
-            return static::createClass($class, $type);
+            return self::createClass($class, $type);
         } elseif (is_array($type) && is_a(get_called_class(), Component::class, true) && get_called_class(
             ) !== Component::class) {
             $class = get_called_class();
-            return static::createClass($class, $type);
+            return self::createClass($class, $type);
         } elseif (is_callable($type, true)) {
             return call_user_func_array($type, $params);
         } elseif (is_array($type)) {

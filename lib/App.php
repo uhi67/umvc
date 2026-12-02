@@ -247,7 +247,7 @@ class App extends Component
          * @param array|string $item
          * @return array
          */
-        $getDependency = function (array|string $item): array {
+        $getDependency = function (array|string $item) use ($referredComponents): array {
             if (is_string($item)) {
                 $item = $referredComponents[$item] ?? [];
             }
@@ -365,9 +365,9 @@ class App extends Component
                 }
             });
 
-            /** @var App $app */
             // Default application class (educalliance\umvc\App) may be overriden in config
             $class = $config['class'] ?? ($config[0] ?? App::class);
+            /** @var App $app */
             $app = static::create(['class' => $class, 'config' => $config]);
             if (!$app->isCLI()) {
                 header('Pragma: no-cache');
@@ -382,11 +382,7 @@ class App extends Component
             if (is_int($response)) {
                 return $response;
             }
-            if (!is_string($response)) {
-                echo json_encode($response);
-            } else {
-                echo $response;
-            }
+            echo $response;
             return self::EXIT_STATUS_OK;
         } catch (Throwable $e) {
             AppHelper::showException($e);
@@ -849,7 +845,7 @@ class App extends Component
     {
         $flash_messages = static::getFlashMessages();
         $flash_messages[] = [$severity, $message];
-        static::setFlashMessages($flash_messages);
+        self::setFlashMessages($flash_messages);
     }
 
     public static function getFlashMessages($clear = false)
@@ -868,7 +864,7 @@ class App extends Component
 
     public static function clearFlashMessages(): void
     {
-        static::setFlashMessages([]);
+        self::setFlashMessages([]);
     }
 
     public function loggedIn(): bool
@@ -1096,7 +1092,7 @@ class App extends Component
         header($header);
         $this->headers[] = $header;
         if (preg_match('~^http/[\d.]+\s+(\d+)~i', $header, $mm)) {
-            $this->responseStatus = $mm[1];
+            $this->responseStatus = (int)$mm[1];
         }
         if (!$this->responseStatus && preg_match('~^location:\s~i', $header)) {
             $this->responseStatus = 302;
@@ -1327,7 +1323,7 @@ class App extends Component
         }
         if (!static::$app->hasComponent('l10n')) {
             if ($params) {
-                $message = Apphelper::substitute($message, $params);
+                $message = AppHelper::substitute($message, $params);
             }
             return $message;
         }

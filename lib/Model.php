@@ -831,7 +831,7 @@ class Model extends BaseModel
 
         $orderBy = [];
         // Sortable array with items [field, direction (int), priority]
-        $tempOrders = array_filter(array_map(function ($o, $fieldName) use ($orderDefinitions) {
+        $tempOrders = array_filter(array_map(function ($o, $fieldName) {
             if (!($p = strpos($o, ';'))) {
                 return null;
             }
@@ -859,7 +859,7 @@ class Model extends BaseModel
                             );
                         }
                         // Depending on user intention, select the first or second part of the custom order definition and parse it
-                        $orderExpressions = explode(',', $cls[strtoupper($ord['direction']) == 1 ? 1 : 0]);
+                        $orderExpressions = explode(',', $cls[$ord['direction'] == 1 ? 1 : 0]);
                         foreach ($orderExpressions as $orderExpression) {
                             $p = strrpos($orderExpression, ' ');
                             if ($p) {

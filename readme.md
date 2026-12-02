@@ -183,6 +183,20 @@ You can customize for local testing:
 - `tests/docker-compose.yml`
 - `tests/.env`
 
+### Static checks
+
+`run-tests.sh` runs the static checks first (in the test-runner container, without database),
+and runs the unit tests only if they pass. Use `SKIP_STATIC_CHECKS=1 ./run-tests.sh` to skip them.
+
+The checks can also be run locally with composer:
+
+- `composer lint` -- PHP syntax check (`php -l`) of all source files (`tests/lint.php`)
+- `composer phpstan` -- PHPStan static analysis, level 5 (`phpstan.neon`)
+- `composer check` -- both of the above
+
+The existing PHPStan errors are recorded in `phpstan-baseline.neon`, so only new errors fail the check.
+After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline`.
+
 Change log
 ----------
 

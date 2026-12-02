@@ -332,7 +332,7 @@ class MigrateController extends Command
                 exit;
             }
             echo "Creating `migrations` directory...", PHP_EOL;
-            if (!mkdir($this->migrationPath, true)) {
+            if (!mkdir($this->migrationPath, 0777, true)) {
                 echo "Creating `migrations` directory failed", PHP_EOL;
                 return false;
             }
@@ -530,7 +530,7 @@ EOT;
      */
     public function actionWait(int $timeout = 60, int $interval = 5): int
     {
-        $result = AppHelper::waitFor(function () use ($interval) {
+        $result = AppHelper::waitFor(function () {
             try {
                 echo "Trying to connect...\n";
                 if (!$this->app->db->pdo) {

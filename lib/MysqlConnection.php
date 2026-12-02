@@ -12,8 +12,8 @@ use PDOStatement;
 /**
  * Connection class for MySQL databases
  *
- * @property-write $user
- * @property-write $password
+ * @property-write string $user
+ * @property-write string $password
  * @package UMVC Simple Application Framework
  */
 class MysqlConnection extends Connection

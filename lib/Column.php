@@ -85,7 +85,7 @@ class Column extends Component
     public static function createColumns(Grid|null $grid, string $model, array $columnDef): array
     {
         return array_map(function ($col) use ($grid, $model) {
-            return static::createColumn($grid, $col, $model);
+            return self::createColumn($grid, $col, $model);
         }, $columnDef);
     }
 

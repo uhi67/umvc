@@ -29,7 +29,7 @@ class SimpleSamlAuth extends AuthManager
     /**
      * Initializes the object.
      *
-     * @throws
+     * @throws Exception
      */
     public function init(): void
     {

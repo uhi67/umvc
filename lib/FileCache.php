@@ -224,7 +224,7 @@ class FileCache extends Component implements CacheInterface
      */
     protected function fileName($name): string
     {
-        $hash = crc32($name);
+        $hash = (string)crc32($name);
         $name = substr($hash, 2) . '_' . AppHelper::toNameID($name);
         $dir = substr($hash, 0, 2);
         return $this->path . '/' . $dir . '/' . $name;
@@ -238,7 +238,7 @@ class FileCache extends Component implements CacheInterface
      */
     protected function ttlName($name): string
     {
-        $hash = crc32($name);
+        $hash = (string)crc32($name);
         $name = substr($hash, 2) . '_' . AppHelper::toNameID($name);
         $dir = substr($hash, 0, 2);
         return $this->path . '/' . $dir . '/_ttl_' . $name;
