@@ -472,7 +472,8 @@ class App extends Component
         array $path,
         array $query
     ): int|string {
-        if (App::isCLI()) {
+        // Use the configured sapi instead of the actual one (the functional tests run web requests from CLI)
+        if ($this->sapi === 'cli') {
             $this->classPath = [$controllerClass::shortName()];
         }
         $this->controller = new $controllerClass([
