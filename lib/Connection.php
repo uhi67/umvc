@@ -24,12 +24,12 @@ use Throwable;
  *     else echo 'Error: '.$c->lastError;
  * ```
  *
- * @property-write $user
- * @property-write $password
+ * @property-write string $user
+ * @property-write string $password
  *
- * @property-read $lastError -- "ANSI-code; driver-code; driver-message"
- * @property-read $schemaName
- * @property-read $schemaMetadata -- metadata array indexed by table names
+ * @property-read string $lastError -- "ANSI-code; driver-code; driver-message"
+ * @property-read string $schemaName
+ * @property-read array $schemaMetadata -- metadata array indexed by table names
  * @property-read array[]|bool $foreignKeys {@see Connection::getForeignKeys}
  * @property-read string[] $routines
  * @property-read string[] $sequences
