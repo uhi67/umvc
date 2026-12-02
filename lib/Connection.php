@@ -322,6 +322,17 @@ abstract class Connection extends Component
     abstract public function getReferrerKeys(string $tableName = null, string $schema = null): bool|array;
 
     /**
+     * Drops a foreign key constraint of a table, return the result as a PDOStatement
+     *
+     * @param string $constraintName
+     * @param string $tableName
+     * @param string|null $schema -- optional (default is current schema)
+     *
+     * @return bool|PDOStatement
+     */
+    abstract public function dropForeignKey(string $constraintName, string $tableName, string $schema = null): bool|PDOStatement;
+
+    /**
      * Drops a table, return the result as a PDOStatement
      *
      * @param string $tableName

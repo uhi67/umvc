@@ -7,12 +7,6 @@ parameters:
 			path: commands/DefaultController.php
 
 		-
-			message: '#^Call to an undefined method educalliance\\umvc\\Connection\:\:dropForeignKey\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: commands/MigrateController.php
-
-		-
 			message: '#^Dead catch \- Exception is already caught above\.$#'
 			identifier: catch.alreadyCaught
 			count: 1
