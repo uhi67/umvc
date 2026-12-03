@@ -181,7 +181,8 @@ class Model extends BaseModel
      *
      * Condition may be:
      * - scalar: a single value of the primary key
-     * - null: always results null.
+     * - null: always results null (e.g. a null foreign key refers to no record).
+     *   To get the first record without a condition, use `createQuery()->one`.
      * - associative array: [fieldName=>value, ...]
      * - expression array: [operator, expression, ...] example: ['AND', ['OR', ['name'=>''], ['name'=>null]], ['=', 'name', 'login']]
      *
@@ -193,6 +194,9 @@ class Model extends BaseModel
      */
     public static function getOne(mixed $condition = null, ?Connection $connection = null): static|null
     {
+        if ($condition === null) {
+            return null;
+        }
         if (!$connection) {
             $connection = App::$app->getConnection(true);
         }

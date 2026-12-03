@@ -2592,7 +2592,8 @@ class Query extends Component
             try {
                 return $db->buildFieldName($f, $prefix, $output);
             } catch (Exception $e) {
-                throw new Exception("Invalid field name definition '$f'", 0, $e);
+                $definition = is_string($f) ? $f : (is_array($f) ? json_encode($f) : get_debug_type($f));
+                throw new Exception("Invalid field name definition '$definition'", 0, $e);
             }
         }, $fields, $aliases, array_keys($aliases)));
     }

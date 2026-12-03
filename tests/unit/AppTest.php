@@ -83,4 +83,28 @@ class AppTest extends Unit {
             ["<h2>Szia, haver!</h2>\n<p>Welcome.</p>", 'main/rendertest3', ['name' => 'haver'], false, null, 'hu'],
         ];
     }
+
+    /**
+     * @dataProvider provCreateUrl
+     * @throws Exception
+     */
+    public function testCreateUrl($expected, $def) {
+        $baseUrl = $this->app->baseUrl;
+        $this->app->baseUrl = '';
+        try {
+            $this->assertEquals($expected, $this->app->createUrl($def));
+        } finally {
+            $this->app->baseUrl = $baseUrl;
+        }
+    }
+
+    public static function provCreateUrl(): array {
+        return [
+            ['', []],
+            ['?a=23', ['a' => 23]],
+            ['?a=23', ['/', 'a' => 23]],
+            ['/admin/course?search%5Bid%5D=2&export=1', ['/admin/course?search%5Bid%5D=2', 'export' => 1]],
+            ['/admin/course?search%5Bid%5D=2&export=1', ['/admin/course?search%5Bid%5D=2&export=0', 'export' => 1]],
+        ];
+    }
 }
