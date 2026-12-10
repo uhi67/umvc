@@ -4,12 +4,6 @@
 # Extra arguments are passed to `docker compose up`, e.g. `./run-tests.sh --build`
 # Set SKIP_STATIC_CHECKS=1 to skip the static checks, e.g. `SKIP_STATIC_CHECKS=1 ./run-tests.sh`
 cd "$(dirname "$0")" || exit 1
-if [ ! -f tests/.env ]; then
-  cp tests/.env-template tests/.env
-fi
-if [ ! -f tests/docker-compose.yml ]; then
-  cp tests/docker-compose-template.yml tests/docker-compose.yml
-fi
 COMPOSE="docker compose --file tests/docker-compose.yml"
 
 if [ "${SKIP_STATIC_CHECKS:-0}" != "1" ]; then
