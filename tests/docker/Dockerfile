@@ -2,7 +2,7 @@
 FROM php:8.3-cli
 RUN apt-get update -y && \
     apt-get install -y libicu-dev git unzip libbz2-1.0 libbz2-dev libssl-dev libzip-dev
-RUN docker-php-ext-install bz2 intl mysqli phar zip pdo_mysql
+RUN docker-php-ext-install bcmath bz2 intl mysqli phar zip pdo_mysql
 
 RUN ln -fs /usr/local/etc/php/php.ini-development /usr/local/etc/php/php.ini
 
