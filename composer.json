@@ -32,8 +32,8 @@
     "codeception/module-filesystem": "^3.0.1",
     "codeception/lib-innerbrowser": "^4.0.6",
     "codeception/module-rest": "^3.4.1",
-    "phpmailer/phpmailer": "^6.12",
-    "simplesamlphp/simplesamlphp": "2.4.5",
+    "phpmailer/phpmailer": "^7.4",
+    "simplesamlphp/simplesamlphp": "^2.5.5",
     "phpstan/phpstan": "^2.1"
   },
   "suggest": {
@@ -72,6 +72,21 @@
     "allow-plugins": {
       "simplesamlphp/composer-xmlprovider-installer": true,
       "simplesamlphp/composer-module-installer": true
+    },
+    "audit": {
+      "ignore": {
+        "PKSA-z2rb-kv94-fmmm": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-6tmd-gxtt-h199": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-b8d5-f8d4-sfzq": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-s8y7-2chw-1rg9": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-qm13-mzrz-mrcy": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-3ppy-xmkz-gb4w": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-jw3d-1qpm-mz68": "robrichards/xmlseclibs <4.0.0: simplesamlphp 2.5 requires ^3.1.5, no fixed 3.x release. Dev/test dependency only.",
+        "PKSA-z8k9-wcch-kczd": "simplesamlphp/saml2: no fixed stable release (only 7.x RC), simplesamlphp 2.5 requires ~6.1. Dev/test dependency only.",
+        "PKSA-ng17-jwsm-r11j": "simplesamlphp/saml2: no fixed stable release (only 7.x RC), simplesamlphp 2.5 requires ~6.1. Dev/test dependency only.",
+        "PKSA-xysb-s9ym-726f": "simplesamlphp/saml2: no fixed stable release (only 7.x RC), simplesamlphp 2.5 requires ~6.1. Dev/test dependency only.",
+        "PKSA-5gkj-4s6z-bs23": "simplesamlphp/saml2-legacy <=4.21.1: simplesamlphp 2.5 requires ~4.20, no fixed release. Dev/test dependency only."
+      }
     }
   }
 }

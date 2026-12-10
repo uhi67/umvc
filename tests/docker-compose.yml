@@ -1,8 +1,7 @@
-version: "3.6"
 # This stack is for codecept-testing the UMVC library in different environments.
-# 1. configure the necessary database version here or php version in docker/Dockerfile
-# 2. edit .env (ports, urls)
-# 3. build and run the stack using `docker compose up --build`
+# The configuration is fixed: the stack is only used by `run-tests.sh` (locally and in CI).
+# The database version is defined here, the php version in docker/Dockerfile.
+# Run it using `./run-tests.sh` or `./run-tests.sh --build` from the project root.
 name: umvc
 services:
   test-runner:
@@ -16,18 +15,16 @@ services:
       - ..:/app
       # Keep vendor in a separate volume, so the bind mount above does not hide the dependencies
       - composer_vendor:/app/vendor
-    ports:
-      - "${HTTP_PORT}:80"
     hostname: umvc.local
     environment:
-      TZ: $TIMEZONE
-      TIMEZONE: $TIMEZONE
+      TZ: Europe/Berlin
+      TIMEZONE: Europe/Berlin
       HTTPS: off
-      APPLICATION_ENV: $APPLICATION_ENV
-      SERVER_NAME: $SERVER_NAME
+      APPLICATION_ENV: develop
+      SERVER_NAME: umvc.local
       APP_NAME: umvc
       APP_BASEURL: http://educportal.local
-      APACHE_LOG_DIR: $APACHE_LOG_DIR
+      APACHE_LOG_DIR: /app/tests/_output/runtime/logs
 
       DB_DSN: mysql:host=test-db;dbname=umvc-test
       DB_NAME: umvc-test
@@ -49,10 +46,9 @@ services:
       MYSQL_USER: umvc-test
       MYSQL_PASSWORD: umvc-test123
       MYSQL_DATABASE: umvc-test
-      TZ: $TIMEZONE
+      TZ: Europe/Berlin
     ports:
-      # Optional. Disable if outer MYSQL_PORT is not defined
-      - "${MYSQL_PORT}:3306"
+      - "7072:3306" # optional, for connecting to the test database from the host
 volumes:
   mysql_data:
   mysql_data_8:

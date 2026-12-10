@@ -1,7 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.3.0+uhi67 -- 2026-12-10
+Version 3.3.1+uhi67 -- 2026-12-10
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -165,8 +165,8 @@ The only purpose of the test app in the `tests` directory is to be able to run u
 
 - `git clone`
 - `composer update`
-- Create `tests/_data/test-config.php` based on the template
 - Create the `umvc-test` database according to the database settings in `tests/_data/test-config.php`
+  (the defaults can be overridden by the `DB_DSN`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` environment variables)
 - Run `php vendor/bin/codecept run unit` for unit tests
 
 More unit tests are coming...
@@ -178,10 +178,10 @@ This is for local interactive testing for a developer, and not for CI/CD.
 
 Simply run `./run-tests.sh` or `./run-tests.sh --build` if the image must be rebuilt.
 
-You can customize for local testing:
+The test configuration is fixed and version-controlled, no local copies are needed:
 
-- `tests/docker-compose.yml`
-- `tests/.env`
+- `tests/docker-compose.yml` -- the test stack (test-runner and test-db)
+- `tests/_data/test-config.php` -- the configuration of the test application
 
 ### Static checks
 
@@ -199,6 +199,14 @@ After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --m
 
 Change log
 ----------
+
+### version 3.3.1+uhi67 -- 2026-12-10
+
+- update vulnerable dependencies: phpmailer/phpmailer 7 (`^7.4`), simplesamlphp/simplesamlphp 2.5 (`^2.5.5`, dev), symfony 7.4
+- ignore 11 advisories of the simplesamlphp chain (xmlseclibs, saml2, saml2-legacy) without a usable fixed release
+  (`config.audit.ignore` in `composer.json`, dev dependencies only)
+- tests: fixed, version-controlled test configuration (`tests/docker-compose.yml`, `tests/_data/test-config.php`),
+  no more templates and `.env`; `ext-bcmath` is required by simplesamlphp/xml-common
 
 ### version 3.3.0+uhi67 -- 2026-12-10
 

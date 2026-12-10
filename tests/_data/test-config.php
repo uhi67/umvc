@@ -2,7 +2,7 @@
 /*
 |--------------------------------------------------------------------------
 | The main configuration file of the application for codecept tests
-| Copy this template as /tests/_data/test-config.php
+| Database settings are read from the environment (see tests/docker-compose.yml)
 |--------------------------------------------------------------------------
 Must not depend on any external condition.
 Don't put in any statement causing side effects.
