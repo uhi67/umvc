@@ -29,7 +29,7 @@ class SimpleSamlAuth extends AuthManager
     /**
      * Initializes the object.
      *
-     * @throws
+     * @throws Exception
      */
     public function init(): void
     {
@@ -56,7 +56,7 @@ class SimpleSamlAuth extends AuthManager
      *
      * @return string|array|null -- null: attribute is not found
      */
-    public function getAttribute(string $attributeName, int $index = null): array|string|null
+    public function getAttribute(string $attributeName, ?int $index = null): array|string|null
     {
         if (!$this->isAuthenticated()) {
             return null;
@@ -130,7 +130,7 @@ class SimpleSamlAuth extends AuthManager
      * @param array|string|null $params -- return URL or parameter array
      * @return bool
      */
-    public function logout(array|string $params = null): bool
+    public function logout(array|string|null $params = null): bool
     {
         if ($this->auth->isAuthenticated()) {
             $this->auth->logout($params);
@@ -143,7 +143,7 @@ class SimpleSamlAuth extends AuthManager
      * @return UserInterface|null
      * @throws Exception
      */
-    public function requireLogin(array|string $params = null): ?UserInterface
+    public function requireLogin(array|string|null $params = null): ?UserInterface
     {
         if (is_string($params)) {
             $params = ['ReturnTo' => $params];

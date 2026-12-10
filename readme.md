@@ -1,7 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.2.0 -- 2026-08-29
+Version 3.3.0 -- 2026-12-10
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -183,8 +183,37 @@ You can customize for local testing:
 - `tests/docker-compose.yml`
 - `tests/.env`
 
+### Static checks
+
+`run-tests.sh` runs the static checks first (in the test-runner container, without database),
+and runs the unit tests only if they pass. Use `SKIP_STATIC_CHECKS=1 ./run-tests.sh` to skip them.
+
+The checks can also be run locally with composer:
+
+- `composer lint` -- PHP syntax check (`php -l`) of all source files (`tests/lint.php`)
+- `composer phpstan` -- PHPStan static analysis, level 5 (`phpstan.neon`)
+- `composer check` -- both of the above
+
+The existing PHPStan errors are recorded in `phpstan-baseline.neon`, so only new errors fail the check.
+After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline`.
+
 Change log
 ----------
+
+### version 3.3.0 -- 2026-12-10
+
+- security: fix XSS and SQL injection vulnerabilities (non-breaking); `Expression` class and opt-in strict expression mode
+  of the query builder (`Connection::$strictExpressions`)
+- security: opt-in CSRF validation (`App::$csrfValidation`, `App::csrfInput()`, `App::csrfMetaTag()`, `Form::csrfField()`);
+  session id regeneration at login (session fixation)
+- grid: pagination with ujax; filter tooltip info; fix grid.js compatibility with CJS
+- `Grid::paginationLinks()` is renamed to `paginationButtons()`, the old name is kept as deprecated
+- `Connection::dropForeignKey()` is added (implemented in `MysqlConnection`)
+- fix PHP 8.4+ deprecation notices (explicit nullable parameter types)
+- fix multiple-field unique validation (`['unique', ['field1', 'field2']]`)
+- fix the test connector: query string parameters are available in `$_REQUEST`
+- fix validation messages, Exception parameters, SamlAuth deprecated SimpleSAMLphp calls
+- PHPStan and lint static checks, more unit tests
 
 ### version 3.2.0 -- 2026-08-29
 

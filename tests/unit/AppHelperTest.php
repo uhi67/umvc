@@ -109,4 +109,101 @@ class AppHelperTest extends \Codeception\Test\Unit
         ];
     }
 
+    /**
+     * @dataProvider provCamelize
+     */
+    public function testCamelize($id, $expected)
+    {
+        $this->assertEquals($expected, AppHelper::camelize($id));
+    }
+
+    public static function provCamelize(): array
+    {
+        return [
+            [null, null],
+            ['', ''],
+            ['single', 'Single'],
+            ['two_words', 'TwoWords'],
+            ['hyphen-words', 'HyphenWords'],
+            ['spaced words', 'SpacedWords'],
+        ];
+    }
+
+    /**
+     * @dataProvider provHumanize
+     */
+    public function testHumanize($expected, $id)
+    {
+        $this->assertEquals($expected, AppHelper::humanize($id));
+    }
+
+    public static function provHumanize(): array
+    {
+        return [
+            [null, null],
+            ['', ''],
+            ['Single', 'Single'],
+            ['Single', 'single'],
+            ['Two Words', 'two_words'],
+            ['Two Words', 'two-words'],
+            ['Two Words', 'TwoWords'],
+            ['Two Words', 'TwoWordsId'],
+            ['Two Words', 'TwoWords_id'],
+        ];
+    }
+
+    /**
+     * @dataProvider provUnderscore
+     */
+    public function testUnderscore($expected, $id, $separator = '_')
+    {
+        $this->assertEquals($expected, AppHelper::underscore($id, $separator));
+    }
+
+    public static function provUnderscore(): array
+    {
+        return [
+            [null, null],
+            ['', ''],
+            ['single', 'Single'],
+            ['single', 'single'],
+            ['two_words', 'two_words'],
+            ['two_words', 'two-words'],
+            ['two-words', 'two-words', '-'],
+            ['two_words', 'TwoWords'],
+            ['two-words-id', 'TwoWordsId', '-'],
+            ['two_words_id', 'TwoWords_id'],
+            ['with23_number1s_b2', 'With23Number1sB2'],
+            ['ra_nd_om_ch_ar_ac_te.rs', 'ra"nd+om_ch(ar=ac/te.rs'],
+        ];
+    }
+
+    /**
+     * @dataProvider provToNameID
+     * @param string|null $key
+     * @param string $expected
+     * @param string|null $expected2 -- alternative result (the transliteration depends on the iconv implementation)
+     */
+    public function testToNameID($key, $expected, $expected2 = null)
+    {
+        if ($expected2 !== null) {
+            $this->assertContains(AppHelper::toNameID($key), [$expected, $expected2]);
+        } else {
+            $this->assertEquals($expected, AppHelper::toNameID($key));
+        }
+    }
+
+    public static function provToNameID(): array
+    {
+        return [
+            ['', ''],
+            [null, ''],
+            [' ', '_'],
+            ['a', 'a'],
+            ['0a', '_0a'],
+            ['(?)z', '___z'],
+            ['Péter', 'Peter', 'P_ter'],
+            ['Jaroš', 'Jaros', 'Jaro_'],
+        ];
+    }
 }

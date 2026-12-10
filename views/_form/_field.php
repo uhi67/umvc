@@ -20,5 +20,5 @@ $hasErrors = $field->error ? 'has-error' : '';
         ) ?>><?= $field->label ?><?= $field->requiredMark ?></label>
     <?php endif; ?>
     <?= $field->renderInput(); ?>
-    <div class="field-error"><?= $field->error ?></div>
+    <div class="field-error"><?= htmlspecialchars((string)$field->error, ENT_QUOTES) ?></div>
 </div>

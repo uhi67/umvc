@@ -39,6 +39,11 @@ class Controller extends BaseController
     public array $assets = [];
     /** @var string|null $classPath -- the controller id path for controller Id property */
     public ?string $classPath = null;
+    /**
+     * @var bool $enableCsrfValidation -- set false to disable the CSRF check in this controller (e.g. for external callbacks).
+     * Effective only if {@see App::$csrfValidation} is enabled.
+     */
+    public bool $enableCsrfValidation = true;
 
     public function init(): void
     {
@@ -101,6 +106,10 @@ class Controller extends BaseController
 
         // Call the action method with the required parameters from the request
         if ($methodName) {
+            if ($this->app->csrfValidation && $this->enableCsrfValidation
+                && !App::isSafeRequestMethod() && !$this->app->validateCsrfToken()) {
+                throw new Exception('Invalid or missing CSRF token', HTTP::HTTP_BAD_REQUEST);
+            }
             if (!$this->beforeAction()) {
                 return HTTP::HTTP_FORBIDDEN;
             } // Silently failed
@@ -212,7 +221,7 @@ class Controller extends BaseController
      * @return string
      * @throws Exception
      */
-    public function jsonErrorResponse(mixed $message, int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR, array $info = null): string
+    public function jsonErrorResponse(mixed $message, int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR, ?array $info = null): string
     {
         $protocol = ($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.0');
         $title = HTTP::$statusTexts[$status] ?? '';
@@ -231,14 +240,14 @@ class Controller extends BaseController
      * @param string $error -- The error message
      * @param string $format -- HTML: displays a HTML error page; JSON: returns a JSON error response
      * @param int $status
-     * @return int
+     * @return string -- the JSON response
      * @throws Exception -- in the case of HTML (Exception will be caught and displayed as HTML)
      */
     public function errorResponse(
         string $error,
         string $format = 'HTML',
         int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR
-    ): int {
+    ): string {
         if ($format == 'JSON') {
             return $this->jsonErrorResponse($error, $status);
         }
@@ -275,9 +284,9 @@ class Controller extends BaseController
     public function render(
         string $viewName,
         array $params = [],
-        string $layout = null,
+        ?string $layout = null,
         array $layoutParams = [],
-        bool|string $locale = null
+        bool|string|null $locale = null
     ): int|string {
         if ($locale === null || $locale === true) {
             $locale = $this->app->locale;
@@ -344,7 +353,7 @@ class Controller extends BaseController
      * @return string -- the generated HTML code
      * @throws Exception
      */
-    public function linkAssets(array|string $extensions = null): string
+    public function linkAssets(array|string|null $extensions = null): string
     {
         $html = '';
         foreach ($this->assets as $asset) {

@@ -4,6 +4,7 @@
 namespace educalliance\umvc;
 
 use Exception;
+use Psr\Log\LogLevel;
 use Throwable;
 
 /**
@@ -62,9 +63,16 @@ abstract class AuthManager extends Component
     public function prepare(): void
     {
         if ($this->autoUrl) {
-            // Manage logout request
+            // Manage logout request (in CSRF-protected mode only via POST with a valid token)
             if (array_key_exists('logout', $_REQUEST)) {
-                $this->logout();
+                $app = $this->parent;
+                if (!($app instanceof App && $app->csrfValidation)) {
+                    $this->logout();
+                } elseif (!App::isSafeRequestMethod() && $app->validateCsrfToken()) {
+                    $this->logout();
+                } else {
+                    App::log(LogLevel::WARNING, 'Logout request ignored: POST with a valid CSRF token is required');
+                }
             }
 
             // Manage login request
@@ -120,7 +128,7 @@ abstract class AuthManager extends Component
      * @return UserInterface|null
      * @throws Exception
      */
-    public function actionLogin(array|string $params = null): ?UserInterface
+    public function actionLogin(array|string|null $params = null): ?UserInterface
     {
         if ($params === null) {
             $params = [];
@@ -221,7 +229,7 @@ abstract class AuthManager extends Component
      * @param array|string|null $params -- used only in descendants
      * @return bool
      */
-    public function logout(array|string $params = null): bool
+    public function logout(array|string|null $params = null): bool
     {
         $this->parent->user = null;
         App::$app->session->set($this->sessionUid, null);
@@ -248,7 +256,7 @@ abstract class AuthManager extends Component
      * @param array|string|null $params -- return URL or parameter array
      * @return UserInterface|null
      */
-    abstract public function requireLogin(array|string $params = null): ?UserInterface;
+    abstract public function requireLogin(array|string|null $params = null): ?UserInterface;
 
     abstract public function getAttributes();
 }

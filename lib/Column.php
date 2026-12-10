@@ -85,7 +85,7 @@ class Column extends Component
     public static function createColumns(Grid|null $grid, string $model, array $columnDef): array
     {
         return array_map(function ($col) use ($grid, $model) {
-            return static::createColumn($grid, $col, $model);
+            return self::createColumn($grid, $col, $model);
         }, $columnDef);
     }
 
@@ -97,7 +97,7 @@ class Column extends Component
      * @return Column
      * @throws Exception
      */
-    private static function createColumn(?Grid $grid, array $col, string $model = null): Column
+    private static function createColumn(?Grid $grid, array $col, ?string $model = null): Column
     {
         if (array_key_exists(0, $col)) {
             $col['field'] = array_shift($col);
@@ -183,7 +183,11 @@ class Column extends Component
             } else {
                 // The default filter cell content is an input filed preceded with an optional icon.
                 $result = $this->field && $this->filter
-                    ? sprintf('<input name="%s" value="%s" class="grid-filter" />', $fieldName, $searchValue)
+                    ? sprintf(
+                        '<input name="%s" value="%s" class="grid-filter" />',
+                        htmlspecialchars($fieldName, ENT_QUOTES),
+                        htmlspecialchars((string)$searchValue, ENT_QUOTES)
+                    )
                     : '';
                 if ($this->searchIcon) {
                     if ($this->searchIcon === true) {
@@ -201,7 +205,9 @@ class Column extends Component
         }
         $filterCellAttributes = [];
         if ($this->filterHint) {
-            $filterCellAttributes['title'] = $this->filterHint;
+            $result = Html::tag('div', $result . Html::tag('i', '', ['class' => 'fa fa-info-circle hint']), ['class' => 'filter-box']);
+            $content = Html::tag('pre', $this->filterHint);
+            $result .= Html::tag('div', $content, ['class' => "hint-popup hidden showdown hint-close", 'title' => 'Click to close']);
         }
         return Html::tag('td', $result, $filterCellAttributes);
     }
@@ -280,7 +286,7 @@ class Column extends Component
         $orderIcon = '<i class="fa ' . $c . '"></i>';
         $value = $actualColumnDir ? $actualColumnDir . ';' . $actualColumnPriority : '';
         $disabled = $value ? '' : ' disabled';
-        $orderInput = '<input type="hidden" name="orders[' . $this->field . ']" value="' . $value . '"' . $disabled . '>';
+        $orderInput = '<input type="hidden" name="orders[' . htmlspecialchars($this->field, ENT_QUOTES) . ']" value="' . htmlspecialchars($value, ENT_QUOTES) . '"' . $disabled . '>';
         return $orderSerial . $orderIcon . $orderInput;
     }
 }
