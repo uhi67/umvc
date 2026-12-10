@@ -328,9 +328,16 @@ abstract class Connection extends Component
      * @param string $tableName
      * @param string|null $schema -- optional (default is current schema)
      *
+     * Not abstract for backward compatibility with the connection classes written before 3.3.0:
+     * the drivers supporting it must override this method.
+     *
      * @return bool|PDOStatement
+     * @throws Exception -- if the connection class does not implement it
      */
-    abstract public function dropForeignKey(string $constraintName, string $tableName, ?string $schema = null): bool|PDOStatement;
+    public function dropForeignKey(string $constraintName, string $tableName, ?string $schema = null): bool|PDOStatement
+    {
+        throw new Exception('dropForeignKey() is not implemented in ' . static::class);
+    }
 
     /**
      * Drops a table, return the result as a PDOStatement

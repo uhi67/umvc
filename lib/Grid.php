@@ -128,6 +128,24 @@ class Grid extends Component
     /**
      * Renders the pagination buttons for the paginated view.
      *
+     * Kept for backward compatibility (renamed to {@see paginationButtons()} in 3.3.0).
+     *
+     * @param int $currentPage
+     * @param int $totalPages
+     * @param string|null $baseUrl
+     * @param int $distance -- Number of buttons displayed before and after the current page
+     * @return string
+     * @throws Exception
+     * @deprecated -- use paginationButtons(), or the pagination of www/assets/js/grid.js
+     */
+    public function paginationLinks(int $currentPage, int $totalPages, ?string $baseUrl = null, int $distance = 4): string
+    {
+        return $this->paginationButtons($currentPage, $totalPages, $baseUrl, $distance);
+    }
+
+    /**
+     * Renders the pagination buttons for the paginated view.
+     *
      * If the number of pages is less than 1, no buttons are displayed.
      * The button row contains:
      * - a [1] button for the first page (always, but may be the same as the current),

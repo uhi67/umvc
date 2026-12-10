@@ -1,7 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.2.0 -- 2026-08-29
+Version 3.3.0 -- 2026-12-10
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -199,6 +199,21 @@ After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --m
 
 Change log
 ----------
+
+### version 3.3.0 -- 2026-12-10
+
+- security: fix XSS and SQL injection vulnerabilities (non-breaking); `Expression` class and opt-in strict expression mode
+  of the query builder (`Connection::$strictExpressions`)
+- security: opt-in CSRF validation (`App::$csrfValidation`, `App::csrfInput()`, `App::csrfMetaTag()`, `Form::csrfField()`);
+  session id regeneration at login (session fixation)
+- grid: pagination with ujax; filter tooltip info; fix grid.js compatibility with CJS
+- `Grid::paginationLinks()` is renamed to `paginationButtons()`, the old name is kept as deprecated
+- `Connection::dropForeignKey()` is added (implemented in `MysqlConnection`)
+- fix PHP 8.4+ deprecation notices (explicit nullable parameter types)
+- fix multiple-field unique validation (`['unique', ['field1', 'field2']]`)
+- fix the test connector: query string parameters are available in `$_REQUEST`
+- fix validation messages, Exception parameters, SamlAuth deprecated SimpleSAMLphp calls
+- PHPStan and lint static checks, more unit tests
 
 ### version 3.2.0 -- 2026-08-29
 
