@@ -241,18 +241,15 @@ class MigrateController extends Command
                 throw new Exception("Applying migration '" . $name . "' caused an exception: ".$m, 500, $e);
             }
         }
-        if ($n == 0 && $this->verbose) {
-            echo "No migrations applied", PHP_EOL;
+        // If migrations were applied, the model table metadata cache must be cleared
+        if ($n !== 0 && $this->app->hasComponent('cache')) {
+            $this->app->cache->clear();
+        }
+        // Summary
+        if ($this->verbose) {
+            if($n == 0) echo "No migrations applied", PHP_EOL;
         } else {
-            // If migrations were applied, the model table metadata cache must be cleared
-            if ($this->app->hasComponent('cache')) {
-                $this->app->cache->clear();
-            }
-
-            // Summary
-            if ($this->verbose) {
-                echo PHP_EOL, $n, $n > 1 ? " migrations were" : " migration was", " applied.", PHP_EOL;
-            }
+            echo PHP_EOL, $n, $n > 1 ? " migrations were" : " migration was", " applied.", PHP_EOL;
         }
         return App::EXIT_STATUS_OK;
     }
@@ -335,7 +332,7 @@ class MigrateController extends Command
                 exit;
             }
             echo "Creating `migrations` directory...", PHP_EOL;
-            if (!mkdir($this->migrationPath, true)) {
+            if (!mkdir($this->migrationPath, 0777, true)) {
                 echo "Creating `migrations` directory failed", PHP_EOL;
                 return false;
             }
@@ -533,7 +530,7 @@ EOT;
      */
     public function actionWait(int $timeout = 60, int $interval = 5): int
     {
-        $result = AppHelper::waitFor(function () use ($interval) {
+        $result = AppHelper::waitFor(function () {
             try {
                 echo "Trying to connect...\n";
                 if (!$this->app->db->pdo) {

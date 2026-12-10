@@ -8,7 +8,7 @@ use Exception;
  * Asset class manages external (composer-loaded) asset files (~ asset package)
  * These files are located in the vendor-path, they must be copied to a web-accessible directory.
  *
- * @property-read $name
+ * @property-read string|null $name
  */
 class Asset extends Component
 {
@@ -109,7 +109,7 @@ class Asset extends Component
      *
      * @throws Exception
      */
-    public static function matchPattern(string $baseDir, string $dir, string $pattern, callable $callback, callable $missing = null): void
+    public static function matchPattern(string $baseDir, string $dir, string $pattern, callable $callback, ?callable $missing = null): void
     {
         $d = $baseDir . '/' . $dir;
 

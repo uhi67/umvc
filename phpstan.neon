@@ -1,0 +1,18 @@
+# PHPStan static analysis configuration. Run: `composer phpstan`
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80300
+    paths:
+        - lib
+        - commands
+        - models
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+    # These constants are defined at runtime by App, their value depends on the environment
+    dynamicConstantNames:
+        - ENV
+        - ENV_DEV
+    tmpDir: runtime/phpstan

@@ -113,6 +113,20 @@ class Session extends Component
         return session_id();
     }
 
+    /**
+     * Replaces the session ID (keeping the session data) and deletes the old session.
+     * Must be called when the privilege level changes (login, logout) to prevent session fixation.
+     *
+     * @return bool -- true if the ID was changed
+     */
+    public function regenerateId(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE || headers_sent()) {
+            return false;
+        }
+        return session_regenerate_id(true);
+    }
+
     public static function unserialize($session_data): array
     {
         /* save current session */
@@ -146,7 +160,7 @@ class Session extends Component
                 $a[$var] = '';
             } else {
                 $var = static::gettoch($s, '|');
-                $a[$var] = static::getvarvalue($s);
+                $a[$var] = self::getvarvalue($s);
             }
         }
         return $a;
@@ -210,7 +224,7 @@ class Session extends Component
                 // elements
                 $v = [];
                 for ($i = 0; $i < $n; $i++) {
-                    $v[] = static::getvarvalue($s);
+                    $v[] = self::getvarvalue($s);
                 }
                 static::gettoch($s, '}');  // remainder
                 break;
@@ -230,7 +244,7 @@ class Session extends Component
      *
      * @return mixed|null
      */
-    public function get(string $name = null, mixed $default = null): mixed
+    public function get(?string $name = null, mixed $default = null): mixed
     {
         if (!isset($_SESSION)) {
             return null;

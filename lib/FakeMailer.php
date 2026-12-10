@@ -21,14 +21,11 @@ namespace uhi67\umvc;
  *          'dir' => $datapath . '/FakeMail',
  *      ],
  * ```
- * @property-read $status
+ * @property-read string|null $status
  */
 class FakeMailer extends Component implements MailerInterface
 {
     public string $dir;
-    /**
-     * @var mixed
-     */
     private string|null $_status = null;
 
     /**

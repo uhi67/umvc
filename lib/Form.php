@@ -92,7 +92,7 @@ class Form extends Component
      *
      * @throws Exception
      */
-    public function field(?string $fieldName, array $options = [], Model|array|bool $model = null): string
+    public function field(?string $fieldName, array $options = [], Model|array|bool|null $model = null): string
     {
         if ($model === null) {
             $model = $this->model;
@@ -107,5 +107,16 @@ class Form extends Component
             'template' => $this->template,
         ], $options));
         return $field->render();
+    }
+
+    /**
+     * Renders the hidden CSRF token field. Put it into every non-GET form (required if {@see App::$csrfValidation} is on).
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfField(): string
+    {
+        return App::$app->csrfInput();
     }
 }

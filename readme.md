@@ -1,8 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.1.0+uhi67 -- 2026-04-19
-
+Version 3.3.0+uhi67 -- 2026-12-10
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -184,19 +183,60 @@ You can customize for local testing:
 - `tests/docker-compose.yml`
 - `tests/.env`
 
+### Static checks
+
+`run-tests.sh` runs the static checks first (in the test-runner container, without database),
+and runs the unit tests only if they pass. Use `SKIP_STATIC_CHECKS=1 ./run-tests.sh` to skip them.
+
+The checks can also be run locally with composer:
+
+- `composer lint` -- PHP syntax check (`php -l`) of all source files (`tests/lint.php`)
+- `composer phpstan` -- PHPStan static analysis, level 5 (`phpstan.neon`)
+- `composer check` -- both of the above
+
+The existing PHPStan errors are recorded in `phpstan-baseline.neon`, so only new errors fail the check.
+After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline`.
+
 Change log
 ----------
 
-### version 3.1.0+uhi67 -- "2026-04-19"
+### version 3.3.0+uhi67 -- 2026-12-10
+
+- security: fix XSS and SQL injection vulnerabilities (non-breaking); `Expression` class and opt-in strict expression mode
+  of the query builder (`Connection::$strictExpressions`)
+- security: opt-in CSRF validation (`App::$csrfValidation`, `App::csrfInput()`, `App::csrfMetaTag()`, `Form::csrfField()`);
+  session id regeneration at login (session fixation)
+- grid: pagination with ujax; filter tooltip info; fix grid.js compatibility with CJS
+- `Grid::paginationLinks()` is renamed to `paginationButtons()`, the old name is kept as deprecated
+- `Connection::dropForeignKey()` is added (implemented in `MysqlConnection`)
+- fix PHP 8.4+ deprecation notices (explicit nullable parameter types)
+- fix multiple-field unique validation (`['unique', ['field1', 'field2']]`)
+- fix the test connector: query string parameters are available in `$_REQUEST`
+- fix validation messages, Exception parameters, SamlAuth deprecated SimpleSAMLphp calls
+- PHPStan and lint static checks, more unit tests
+
+### version 3.2.0 -- 2026-08-29
+
+- add formClass property to grid widget
+- implement ujax feature in grid.js. Use initGrid() to initialize grid(s).
+
+### version 3.1.1 -- 2026-06-04
+
+- optional error info can be added to jsonErrorResponse
+- Field label now can be false
+- fix emptying cache in migration
+- fix more library vulnerabilities
+
+### version 3.1.0+uhi67 -- 2026-04-19
 
 - Move to php 8.3
 - Fix GHSA-qrr6-mg7r-m243
 
-### version 3.0.2+uhi67 -- "2026-03-18"
+### version 3.0.2+uhi67 -- 2026-03-18
 
 - update dependencies
 
-### version 3.0.1+uhi67 -- "2026-03-12"
+### version 3.0.1+uhi67 -- 2026-03-12
 
 - BaseModel::validateIn() is added
 - fix datetime input
@@ -204,7 +244,7 @@ Change log
 - fix AppHelper::getSecret()
 - fix selection filter empty value
 
-### version 3.0.0+uhi67 -- "2026-02-05"
+### version 3.0.0+uhi67 -- 2026-02-05
 
 - added MailerPhp component
 - Form can be disabled
@@ -227,7 +267,7 @@ Change log
 - add FileCache::$permission property
 - using php 8.2 types, and PSR12 rules
 
-### version 2.2 -- "2025-03-16"
+### version 2.2 -- 2025-03-16
 
 - jsonErrorResponse schema
 - fix Query bind
@@ -235,7 +275,7 @@ Change log
 - add filterHint property to Column (used in Grid widget)
 - fix baseUrl (primary source is APP_BASEURL env. var.)
 
-### version 2.1 -- "2025-01-23"
+### version 2.1 -- 2025-01-23
 
 - Model::getOne() now returns null if null value is specified as primary key.
 - fix Query::column
@@ -243,16 +283,16 @@ Change log
 - jsonResponse parameter name changed
 - PSR12
 
-### version 2.0.2 -- "2024-12-13"
+### version 2.0.2 -- 2024-12-13
 
 - urlPath, baseUrl fixes
 - debug traps removed
 
-### version 2.0.1 -- "2024-12-04"
+### version 2.0.1 -- 2024-12-04
 
 - Install::crearDir() now deletes also .gitkeep and .gitignore files
 
-### version 2.0 -- "2024-10-11"
+### version 2.0 -- 2024-10-11
 
 - requires php 8.2
 - fix baseUrl usage 

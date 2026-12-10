@@ -1,0 +1,673 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$callback of function call_user_func expects callable\(\)\: mixed, array\{class\-string, ''descriptions''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: commands/DefaultController.php
+
+		-
+			message: '#^Dead catch \- Exception is already caught above\.$#'
+			identifier: catch.alreadyCaught
+			count: 1
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Dead catch \- Exception is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Expression "\$this\-\>connection\-\>pdo" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: commands/MigrateController.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{uhi67\\umvc\\Component, ''prepare''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Call to method getUserId\(\) on an unknown class app\\models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Cannot access property \$status on class\-string\<uhi67\\umvc\\MailerInterface\>\|uhi67\\umvc\\MailerInterface\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^PHPDoc tag @property for property uhi67\\umvc\\App\:\:\$user contains unknown class app\\models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Property uhi67\\umvc\\App\:\:\$_connection \(uhi67\\umvc\\Connection\|null\) does not accept uhi67\\umvc\\Component\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Property uhi67\\umvc\\App\:\:\$user \(app\\models\\User\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between app\\models\\User and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between uhi67\\umvc\\Component and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Variable \$params on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: lib/App.php
+
+		-
+			message: '#^Instanceof between bool\|float\|int\|string and DateTime will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Loose comparison using \=\= between non\-empty\-string and null will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Parameter \#1 \$datetime of static method uhi67\\umvc\\AppHelper\:\:formatDateTime\(\) expects DateTime, bool\|float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between bool\|float\|int\|string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Variable \$_POST in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Variable \$responseStatus on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: lib/AppHelper.php
+
+		-
+			message: '#^Call to function is_iterable\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/ArrayHelper.php
+
+		-
+			message: '#^Dead catch \- Exception is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: lib/ArrayHelper.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''unvisited'' and ''unvisited'' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: lib/ArrayHelper.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between callable\(\)\: mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: lib/ArrayHelper.php
+
+		-
+			message: '#^Call to function is_object\(\) with object will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Assertions.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: lib/Assertions.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between object and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: lib/Assertions.php
+
+		-
+			message: '#^Access to an undefined property uhi67\\umvc\\Component\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/AuthManager.php
+
+		-
+			message: '#^Call to an undefined method uhi67\\umvc\\Component\:\:createUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/AuthManager.php
+
+		-
+			message: '#^Call to function is_a\(\) with uhi67\\umvc\\UserInterface and ''uhi67\\\\umvc\\\\UserInterface'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/AuthManager.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{\$this\(uhi67\\umvc\\BaseController\), ''actionDefault''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/BaseController.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/BaseController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/BaseController.php
+
+		-
+			message: '#^Call to an undefined static method uhi67\\umvc\\BaseModel\:\:tableName\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: lib/BaseModel.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/BaseModel.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: lib/BaseModel.php
+
+		-
+			message: '#^Variable \$error in isset\(\) always exists and is always null\.$#'
+			identifier: isset.variable
+			count: 1
+			path: lib/CliHelper.php
+
+		-
+			message: '#^Call to function is_callable\(\) with callable\(\)\: mixed will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Column.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/Column.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Column.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{\$this\(uhi67\\umvc\\Command\), ''actionDefault''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Command.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/Command.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Command.php
+
+		-
+			message: '#^Call to function is_a\(\) with arguments class\-string\<static\(uhi67\\umvc\\Component\)\>, ''uhi67\\\\umvc\\\\Component'' and true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Component.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Component.php
+
+		-
+			message: '#^Call to function is_callable\(\) with array\{\$this\(uhi67\\umvc\\Controller\), ''actionDefault''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Controller.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/Controller.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Controller.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: lib/Field.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: lib/Field.php
+
+		-
+			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<array\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Field.php
+
+		-
+			message: '#^Property uhi67\\umvc\\Field\:\:\$type \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: lib/Field.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\|string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: lib/Field.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: lib/Field.php
+
+		-
+			message: '#^Variable \$name on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: lib/Field.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/FileCache.php
+
+		-
+			message: '#^Variable \$_FILES in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: lib/FileUpload.php
+
+		-
+			message: '#^Parameter \#2 \$content of static method uhi67\\umvc\\Html\:\:tag\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Grid.php
+
+		-
+			message: '#^Parameter \#2 \$content of static method uhi67\\umvc\\Html\:\:tag\(\) expects string, int\<2, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Grid.php
+
+		-
+			message: '#^Call to function is_bool\(\) with bool will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/HTTP.php
+
+		-
+			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: lib/HTTP.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/HTTP.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: lib/HTTP.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: lib/HTTP.php
+
+		-
+			message: '#^Call to function is_scalar\(\) with float\|int\|string\|true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Html.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between bool\|float\|int\|string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: lib/Html.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/L10n.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 2
+			path: lib/L10n.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<\(int\|string\)\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/L10n.php
+
+		-
+			message: '#^Property uhi67\\umvc\\L10n\:\:\$locale \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/L10n.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: lib/L10n.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/L10nFile.php
+
+		-
+			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: lib/MailerPhp.php
+
+		-
+			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: lib/Model.php
+
+		-
+			message: '#^Method uhi67\\umvc\\Model\:\:getOne\(\) should return static\(uhi67\\umvc\\Model\)\|null but returns array\|uhi67\\umvc\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Model.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string\|null and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: lib/MysqlConnection.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 4
+			path: lib/Query.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Call to function is_integer\(\) with string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Call to function is_object\(\) with int\|string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Instanceof between uhi67\\umvc\\Connection and uhi67\\umvc\\Connection will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 3
+			path: lib/Query.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Loose comparison using \=\= between int\<1, max\> and 0 will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Offset 1 on array\{0\: non\-falsy\-string, 1\: non\-falsy\-string, 2\?\: non\-falsy\-string\}\|array\{non\-falsy\-string, '''', '''', non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Parameter \#2 \$key of static method uhi67\\umvc\\ArrayHelper\:\:getValue\(\) expects array\|Closure\|string, 1 given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Parameter \#2 \$key of static method uhi67\\umvc\\ArrayHelper\:\:getValue\(\) expects array\|Closure\|string, 2 given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: lib/Query.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between array\<string, mixed\> and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Query.php
+
+		-
+			message: '#^Variable \$r might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: lib/Query.php
+
+		-
+			message: '#^Variable \$_FILES in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: lib/Request.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Instanceof between PDO and PDO will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 2
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Property Helper\\AppConnector\:\:\$app \(uhi67\\umvc\\App\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Property Helper\\AppConnector\:\:\$app \(uhi67\\umvc\\App\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Property Helper\\AppConnector\:\:\$session \(array\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Static property Helper\\AppConnector\:\:\$db \(PDO\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/testhelper/AppConnector.php
+
+		-
+			message: '#^Access to an undefined property Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:\$headers\.$#'
+			identifier: property.notFound
+			count: 1
+			path: lib/testhelper/AppTestHelper.php
+
+		-
+			message: '#^Access to an undefined property Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/testhelper/AppTestHelper.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:destroyApplication\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/testhelper/AppTestHelper.php
+
+		-
+			message: '#^Call to method Codeception\\Module\:\:assertNotNull\(\) with uhi67\\umvc\\Connection will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: lib/testhelper/AppTestHelper.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: lib/testhelper/AppTestHelper.php
+
+		-
+			message: '#^Parameter \#1 \$uid of method uhi67\\umvc\\AuthManager\:\:login\(\) expects string\|uhi67\\umvc\\UserInterface, array\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/testhelper/AppTestHelper.php

@@ -115,7 +115,7 @@ class AppHelper
         return ($date === false) ? '' : date_format($date, $fmt);
     }
 
-    static function renderException(Exception|Throwable|Error $e, int $responseStatus = null): string
+    static function renderException(Exception|Throwable|Error $e, ?int $responseStatus = null): string
     {
         ob_start();
         self::showException($e, $responseStatus);
@@ -128,7 +128,7 @@ class AppHelper
      * @param Exception|Throwable|Error $e
      * @param int|null $responseStatus -- HTTP response status, default is 500=HTTP_INTERNAL_SERVER_ERROR
      */
-    static function showException(Exception|Throwable|Error $e, int $responseStatus = null): void
+    static function showException(Exception|Throwable|Error $e, ?int $responseStatus = null): void
     {
         defined('ENV_DEV') || define('ENV_DEV', 'production');
         $responseStatus = $responseStatus ?: HTTP::HTTP_INTERNAL_SERVER_ERROR;
@@ -528,7 +528,7 @@ class AppHelper
         DateTime $datetime,
         int $datetype = IntlDateFormatter::SHORT,
         int $timetype = IntlDateFormatter::SHORT,
-        string $locale = null
+        ?string $locale = null
     ): string {
         if (!$locale) {
             $locale = App::$app->locale;
@@ -604,7 +604,7 @@ class AppHelper
      * @param string|null $defaultValue The default value to return if the secret is not found. Defaults to null.
      * @return string|null
      */
-    public static function getSecret(string $name, string $defaultValue = null): ?string
+    public static function getSecret(string $name, ?string $defaultValue = null): ?string
     {
         $value = getenv($name);
         if($value !== false) {
