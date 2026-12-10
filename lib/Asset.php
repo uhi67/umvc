@@ -109,7 +109,7 @@ class Asset extends Component
      *
      * @throws Exception
      */
-    public static function matchPattern(string $baseDir, string $dir, string $pattern, callable $callback, callable $missing = null): void
+    public static function matchPattern(string $baseDir, string $dir, string $pattern, callable $callback, ?callable $missing = null): void
     {
         $d = $baseDir . '/' . $dir;
 

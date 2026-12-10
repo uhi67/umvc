@@ -491,7 +491,7 @@ class App extends Component
      *
      * @throws Exception
      */
-    public function logout(string|array $returnTo = null): void
+    public function logout(string|array|null $returnTo = null): void
     {
         if ($returnTo === null) {
             $returnTo = $this->baseUrl;
@@ -669,7 +669,7 @@ class App extends Component
     function renderFile(
         string $viewFile,
         array $params = [],
-        bool|string $layout = null,
+        bool|string|null $layout = null,
         array|null $layoutParams = []
     ): int|string {
         try {
@@ -943,7 +943,7 @@ class App extends Component
      * @return bool|int -- non-false if redirect issued, false otherwise
      * @throws Exception -- throws an exception if user not logged in.
      */
-    public function requireLogin(bool $force = true, string|array $loginUrl = null): bool|int
+    public function requireLogin(bool $force = true, string|array|null $loginUrl = null): bool|int
     {
         if (!$this->loggedIn()) {
             if ($force && !array_key_exists('login', $_REQUEST) && $this->auth->uid != AuthManager::INVALID_USER) {
@@ -966,7 +966,7 @@ class App extends Component
      * @return int|string
      * @throws Exception
      */
-    public function redirect(array|string $url = null): int|string
+    public function redirect(array|string|null $url = null): int|string
     {
         if ($url === null) {
             $url = $this->baseUrl;
@@ -1317,7 +1317,7 @@ class App extends Component
      * @return string
      * @throws Exception
      */
-    public static function l(string $category, string $message, array $params = [], string $locale = null): string
+    public static function l(string $category, string $message, array $params = [], ?string $locale = null): string
     {
         if (!static::$app) {
             throw new Exception('Application is not initialized');

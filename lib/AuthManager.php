@@ -128,7 +128,7 @@ abstract class AuthManager extends Component
      * @return UserInterface|null
      * @throws Exception
      */
-    public function actionLogin(array|string $params = null): ?UserInterface
+    public function actionLogin(array|string|null $params = null): ?UserInterface
     {
         if ($params === null) {
             $params = [];
@@ -229,7 +229,7 @@ abstract class AuthManager extends Component
      * @param array|string|null $params -- used only in descendants
      * @return bool
      */
-    public function logout(array|string $params = null): bool
+    public function logout(array|string|null $params = null): bool
     {
         $this->parent->user = null;
         App::$app->session->set($this->sessionUid, null);
@@ -256,7 +256,7 @@ abstract class AuthManager extends Component
      * @param array|string|null $params -- return URL or parameter array
      * @return UserInterface|null
      */
-    abstract public function requireLogin(array|string $params = null): ?UserInterface;
+    abstract public function requireLogin(array|string|null $params = null): ?UserInterface;
 
     abstract public function getAttributes();
 }

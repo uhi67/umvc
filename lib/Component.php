@@ -340,7 +340,7 @@ abstract class Component
      * @param array $data -- name->value pairs to set
      * @param array|null $fields -- if given, a list of properties to set (filter/map: [field, field=>mapped, ...])
      */
-    public function populate(array $data, array $fields = null): void
+    public function populate(array $data, ?array $fields = null): void
     {
         if ($fields) {
             foreach ($fields as $field => $remote) {
@@ -367,7 +367,7 @@ abstract class Component
      * @param string|object|null $class -- FQN class name or an object
      * @return string
      */
-    public static function shortName(string|object $class = null): string
+    public static function shortName(string|object|null $class = null): string
     {
         if (!$class) {
             $class = get_called_class();

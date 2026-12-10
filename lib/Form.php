@@ -92,7 +92,7 @@ class Form extends Component
      *
      * @throws Exception
      */
-    public function field(?string $fieldName, array $options = [], Model|array|bool $model = null): string
+    public function field(?string $fieldName, array $options = [], Model|array|bool|null $model = null): string
     {
         if ($model === null) {
             $model = $this->model;

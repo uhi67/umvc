@@ -97,7 +97,7 @@ class Column extends Component
      * @return Column
      * @throws Exception
      */
-    private static function createColumn(?Grid $grid, array $col, string $model = null): Column
+    private static function createColumn(?Grid $grid, array $col, ?string $model = null): Column
     {
         if (array_key_exists(0, $col)) {
             $col['field'] = array_shift($col);

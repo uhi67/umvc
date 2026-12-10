@@ -148,7 +148,7 @@ class Grid extends Component
      * @throws Exception
      * @deprecated -- moved to www/assetes/js/grid.js
      */
-    public function paginationButtons(int $currentPage, int $totalPages, string $baseUrl = null, int $distance = 4): string
+    public function paginationButtons(int $currentPage, int $totalPages, ?string $baseUrl = null, int $distance = 4): string
     {
         if ($totalPages <= 1) {
             return '';

@@ -221,7 +221,7 @@ class Controller extends BaseController
      * @return string
      * @throws Exception
      */
-    public function jsonErrorResponse(mixed $message, int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR, array $info = null): string
+    public function jsonErrorResponse(mixed $message, int $status = HTTP::HTTP_INTERNAL_SERVER_ERROR, ?array $info = null): string
     {
         $protocol = ($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.0');
         $title = HTTP::$statusTexts[$status] ?? '';
@@ -284,9 +284,9 @@ class Controller extends BaseController
     public function render(
         string $viewName,
         array $params = [],
-        string $layout = null,
+        ?string $layout = null,
         array $layoutParams = [],
-        bool|string $locale = null
+        bool|string|null $locale = null
     ): int|string {
         if ($locale === null || $locale === true) {
             $locale = $this->app->locale;
@@ -353,7 +353,7 @@ class Controller extends BaseController
      * @return string -- the generated HTML code
      * @throws Exception
      */
-    public function linkAssets(array|string $extensions = null): string
+    public function linkAssets(array|string|null $extensions = null): string
     {
         $html = '';
         foreach ($this->assets as $asset) {

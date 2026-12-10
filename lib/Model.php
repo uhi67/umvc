@@ -155,7 +155,7 @@ class Model extends BaseModel
      * @return array|null if not found
      * @throws Exception
      */
-    public static function tableMetaData(Connection $connection = null): ?array
+    public static function tableMetaData(?Connection $connection = null): ?array
     {
         if (!$connection) {
             $connection = App::$app->getConnection(true);
@@ -214,9 +214,9 @@ class Model extends BaseModel
      * @throws Exception
      */
     public static function getAll(
-        array $condition = null,
-        array|string $orders = null,
-        Connection $connection = null
+        ?array $condition = null,
+        array|string|null $orders = null,
+        ?Connection $connection = null
     ): ?array {
         if (!$connection) {
             $connection = App::$app->getConnection(true);
@@ -264,7 +264,7 @@ class Model extends BaseModel
      * @return bool the record is inserted successfully.
      * @throws Exception in case insert failed.
      */
-    public function insert(array $attributes = null): bool
+    public function insert(?array $attributes = null): bool
     {
         /** the changed fieldName=>value pairs */
         $values = $this->getDirtyAttributes($attributes);
@@ -353,7 +353,7 @@ class Model extends BaseModel
      * @throws Exception in case the update failed.
      * @throws ReflectionException
      */
-    public function update(array $attributeNames = null): bool
+    public function update(?array $attributeNames = null): bool
     {
         if ($attributeNames === []) {
             return true;
@@ -393,7 +393,7 @@ class Model extends BaseModel
     public static function updateAll(
         array $values,
         array|int $condition,
-        Connection $connection = null,
+        ?Connection $connection = null,
         ?Query &$query = null
     ): bool {
         if (!$connection) {
@@ -463,7 +463,7 @@ class Model extends BaseModel
     public static function deleteAll(
         mixed $condition = null,
         ?array $params = array(),
-        Connection $connection = null,
+        ?Connection $connection = null,
         ?Query &$query = null
     ): bool {
         if (!$connection) {
@@ -498,7 +498,7 @@ class Model extends BaseModel
      * @throws Exception
      * @throws ReflectionException
      */
-    public function save(array $attributeNames = null): bool
+    public function save(?array $attributeNames = null): bool
     {
         if ($this->isNew) {
             return $this->insert($attributeNames);
@@ -550,7 +550,7 @@ class Model extends BaseModel
      * @return array the changed name-value pairs
      * @throws Exception
      */
-    public function getDirtyAttributes(array $names = null): array
+    public function getDirtyAttributes(?array $names = null): array
     {
         $databaseAttributes = static::databaseAttributes();
         Assertions::assertArray($databaseAttributes);
@@ -720,6 +720,10 @@ class Model extends BaseModel
      *
      * Returns true if any of the given fields has a value of null.
      *
+     * Usage in rules():
+     * - single field: `'uid' => ['unique']`
+     * - multiple fields (global rule): `['unique', ['user_id', 'course_id']]` -- the error is added to all the given fields
+     *
      * @param string|null $fieldName -- pass a single field here (set null if called as multiple)
      * @param array $fieldNames -- pass multiple field names here for multiple-field validation
      *
@@ -730,7 +734,9 @@ class Model extends BaseModel
     {
         if ($fieldName === null) {
             // Multiple-field uniqueness
-            $fieldNames = $fieldNames ?: [$fieldName];
+            if (!$fieldNames) {
+                throw new Exception('Field names are missing in the global unique rule of ' . static::class);
+            }
             $values = $this->getAttributes($fieldNames);
             foreach ($values as $value) {
                 if (is_null($value)) {
@@ -748,7 +754,9 @@ class Model extends BaseModel
                 );
             }
             if ($existingInstance) {
-                $this->addError($fieldName, App::l('umvc', '$1 must be unique'));
+                // The message refers to the combination of the fields; it is added to each field
+                $labels = implode(', ', array_map(fn($name) => $this->attributeLabel($name), $fieldNames));
+                $this->addError($fieldNames, str_replace('$1', $labels, App::l('umvc', '$1 must be unique')));
                 return false;
             }
             return true;
@@ -820,7 +828,7 @@ class Model extends BaseModel
      * @return array -- [[fieldName, order-direction, nulls], ...] -- value prepared for {@see Query::orderBy()}
      * @throws Exception -- if $customOrders is given but not valid
      */
-    public static function orderDef(array $orders, array $orderDefinitions = null): array
+    public static function orderDef(array $orders, ?array $orderDefinitions = null): array
     {
         if ($orderDefinitions === null) {
             $orderDefinitions = array_keys(Model::rules());

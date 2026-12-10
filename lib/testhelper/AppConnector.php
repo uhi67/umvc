@@ -148,10 +148,13 @@ class AppConnector extends AbstractBrowser
         $_SERVER['REQUEST_URI'] = $queryString === null ? $pathString : $pathString . '?' . $queryString;
         $_SERVER['REQUEST_METHOD'] = strtoupper($request->getMethod());
         $_SERVER['PHP_SELF'] = $pathString;
-        parse_str($queryString, $params);
+        parse_str($queryString ?? '', $params);
         foreach ($params as $k => $v) {
             $_GET[$k] = $v;
         }
+        // As PHP does with the default request_order ("GP"): the query string parameters are in $_REQUEST as well,
+        // the POST parameters override them
+        $_REQUEST = array_merge($_GET, $_POST);
 
         $this->headers = [];
         $this->statusCode = null;

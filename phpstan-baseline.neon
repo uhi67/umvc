@@ -475,12 +475,6 @@ parameters:
 			path: lib/Model.php
 
 		-
-			message: '#^Parameter \#1 \$fieldNames of method educalliance\\umvc\\BaseModel\:\:addError\(\) expects array\|string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/Model.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between string\|null and false will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1

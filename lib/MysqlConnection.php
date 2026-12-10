@@ -100,7 +100,7 @@ class MysqlConnection extends Connection
      * @inheritDoc
      * @throws Exception
      */
-    public function getForeignKeys(string $tableName = null, string $schema = null): bool|array
+    public function getForeignKeys(?string $tableName = null, ?string $schema = null): bool|array
     {
         if (!$schema) {
             $schema = $this->name;
@@ -138,7 +138,7 @@ class MysqlConnection extends Connection
      * @return false|PDOStatement
      * @throws Exception
      */
-    public function dropForeignKey(string $constraintName, string $tableName, string $schema = null): bool|PDOStatement
+    public function dropForeignKey(string $constraintName, string $tableName, ?string $schema = null): bool|PDOStatement
     {
         if (!$schema) {
             $schema = $this->name;
@@ -155,7 +155,7 @@ class MysqlConnection extends Connection
      * @inheritDoc
      * @throws Exception
      */
-    public function getReferrerKeys(string $tableName = null, string|null $schema = null): bool|array
+    public function getReferrerKeys(?string $tableName = null, string|null $schema = null): bool|array
     {
         if ($schema === null) {
             $schema = $this->name;
@@ -291,7 +291,7 @@ class MysqlConnection extends Connection
      * @return string[] -- trigger names as schema.name
      * @throws Exception
      */
-    public function getTriggers(string $schema = null): array
+    public function getTriggers(?string $schema = null): array
     {
         if ($schema === false) {
             $schema = $this->name;

@@ -253,6 +253,35 @@ class ModelTest extends Unit
     }
 
     /**
+     * Multiple-field uniqueness given as a global rule
+     *
+     * @throws Exception
+     */
+    public function testValidateUniqueMultipleFields()
+    {
+        $teacher = $this->createUser('ModelTest teacher');
+        $other = $this->createUser('ModelTest other teacher');
+        $course = new UniqueCourse(['title' => 'ModelTest unique', 'teacher_id' => $teacher->id]);
+        $this->assertTrue($course->validate(), json_encode($course->errors));
+        $this->assertTrue($course->save(), $this->app->connection->lastError);
+
+        // The same combination is invalid, the error is added to all fields
+        $duplicate = new UniqueCourse(['title' => 'ModelTest unique', 'teacher_id' => $teacher->id]);
+        $this->assertFalse($duplicate->validate());
+        $this->assertEquals([
+            'title' => ['Course Title, Teacher must be unique'],
+            'teacher_id' => ['Course Title, Teacher must be unique'],
+        ], $duplicate->errors);
+
+        // A different combination is valid
+        $this->assertTrue((new UniqueCourse(['title' => 'ModelTest unique', 'teacher_id' => $other->id]))->validate());
+        // A null value skips the check
+        $this->assertTrue((new UniqueCourse(['title' => 'ModelTest unique', 'teacher_id' => null]))->validate());
+        // The saved record itself is valid
+        $this->assertTrue(UniqueCourse::getOne($course->id)->validate());
+    }
+
+    /**
      * @throws ReflectionException
      * @throws Exception
      */
@@ -418,6 +447,29 @@ class ModelTest extends Unit
             ['Teacher', 'teacher.name'], // compound field (first part)
             ['Created By', 'created_by'],
         ];
+    }
+}
+
+/**
+ * Course model with a multiple-field unique rule
+ */
+class UniqueCourse extends Course
+{
+    public static function tableName(): string
+    {
+        return 'course';
+    }
+
+    public static function rules(): array
+    {
+        return array_merge(parent::rules(), [
+            ['unique', ['title', 'teacher_id']],
+        ]);
+    }
+
+    public static function attributeLabels(): array
+    {
+        return array_merge(parent::attributeLabels(), ['teacher_id' => 'Teacher']);
     }
 }
 

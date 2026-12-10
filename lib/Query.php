@@ -291,7 +291,7 @@ class Query extends Component
      * @param array|string|null $expressionList -- Array of literal field-names or other expressions
      * @return $this
      */
-    public function select(array|string $expressionList = null): static
+    public function select(array|string|null $expressionList = null): static
     {
         $this->_fields = is_string($expressionList) ? [$expressionList] : $expressionList;
         $this->type = 'SELECT';
@@ -309,7 +309,7 @@ class Query extends Component
      * @return $this
      * @throws Exception
      */
-    public function addSelect(array $expressionList = null): static
+    public function addSelect(?array $expressionList = null): static
     {
         if ($expressionList) {
             if (!$this->_fields) {
@@ -1143,7 +1143,7 @@ class Query extends Component
      * @return $this
      * @throws Exception -- if modelClass is not valid
      */
-    public function into(string|array $modelClass, array $fieldList = null): static
+    public function into(string|array $modelClass, ?array $fieldList = null): static
     {
         $this->type = 'INSERT';
         if ($this->modelClass && is_array($modelClass) && $fieldList === null) {
@@ -1179,11 +1179,11 @@ class Query extends Component
      * @throws Exception
      */
     public static function createSelect(
-        array|Model|string $modelClass = null,
+        array|Model|string|null $modelClass = null,
         array|string|null $fields = null,
-        array $condition = null,
-        array $params = null,
-        Connection $connection = null
+        ?array $condition = null,
+        ?array $params = null,
+        ?Connection $connection = null
     ): Query {
         if (is_array($modelClass) && func_num_args() == 1) {
             $options = $modelClass;
@@ -1230,9 +1230,9 @@ class Query extends Component
      */
     public static function createInsert(
         Model|array|string $modelName,
-        array $fields = null,
-        array $values = null,
-        Connection $connection = null
+        ?array $fields = null,
+        ?array $values = null,
+        ?Connection $connection = null
     ): Query {
         if (is_array($modelName) && func_num_args() == 1) {
             $options = $modelName;
@@ -1269,10 +1269,10 @@ class Query extends Component
      */
     public static function createUpdate(
         array|string $modelClass,
-        array $values = null,
-        array $condition = null,
-        array $params = null,
-        Connection $connection = null
+        ?array $values = null,
+        ?array $condition = null,
+        ?array $params = null,
+        ?Connection $connection = null
     ): Query {
         if (is_array($modelClass) && func_num_args() == 1) {
             $options = $modelClass;
@@ -1309,9 +1309,9 @@ class Query extends Component
      */
     public static function createDelete(
         array|string|Model $modelClass,
-        array $condition = null,
-        array $params = null,
-        Connection $connection = null
+        ?array $condition = null,
+        ?array $params = null,
+        ?Connection $connection = null
     ): Query {
         if (is_array($modelClass) && func_num_args() == 1) {
             $options = $modelClass;
@@ -1441,7 +1441,7 @@ class Query extends Component
      * @param array|null $aliases -- (output only) returns the generated alis names
      * @return string|null -- alias name of the main model table or null
      */
-    public function normalizeAlias(array &$aliases = null): ?string
+    public function normalizeAlias(?array &$aliases = null): ?string
     {
         // Collect existing aliases
         $aliases = [];
@@ -1646,7 +1646,7 @@ class Query extends Component
      * @return string
      * @throws Exception -- if the expression in the definition is invalid
      */
-    public function buildGroupBy(array $groupBy, string $alias = null): string
+    public function buildGroupBy(array $groupBy, ?string $alias = null): string
     {
         if ($groupBy === []) {
             return '';
@@ -1706,7 +1706,7 @@ class Query extends Component
      * @return float|int|string
      * @throws Exception on invalid expression, unknown operator, invalid number of operands, extra whitespaces in field names
      */
-    public function buildExpression(mixed $expression, string $alias = null, int $precedence = null): float|int|string
+    public function buildExpression(mixed $expression, ?string $alias = null, ?int $precedence = null): float|int|string
     {
         if (is_null($expression)) {
             return 'NULL';
@@ -1993,7 +1993,7 @@ class Query extends Component
      * @return string -- the expression built
      * @throws Exception
      */
-    public function buildOperator(string $op, array $expression, string $alias = null): string
+    public function buildOperator(string $op, array $expression, ?string $alias = null): string
     {
         $functionName = strtolower($op) . 'Build';
         if (!is_callable(array($this, $functionName))) {
@@ -2143,7 +2143,7 @@ class Query extends Component
      * @return string
      * @throws Exception
      */
-    public function buildExpressionList(Query|array $list, string $alias = null): string
+    public function buildExpressionList(Query|array $list, ?string $alias = null): string
     {
         if ($list instanceof Query) {
             $list->connection = $this->connection;
@@ -2184,7 +2184,7 @@ class Query extends Component
      * @return string -- an 'ORDER BY ...' clause or empty string
      * @throws Exception  -- if the '$orders' parameter or any of the orders is invalid
      */
-    public function buildOrders(array|string|Expression|null $orders, string $alias = null): string
+    public function buildOrders(array|string|Expression|null $orders, ?string $alias = null): string
     {
         if (is_null($orders)) {
             return '';
@@ -2215,7 +2215,7 @@ class Query extends Component
      * @return string -- the SQL fragment to be placed after the 'ORDER BY' or empty if no elements in orders.
      * @throws Exception -- if the $orders parameter or any of the orders is invalid
      */
-    public function buildOrderList(array|string|Expression $orders, string $alias = null): string
+    public function buildOrderList(array|string|Expression $orders, ?string $alias = null): string
     {
         if ($orders instanceof Expression) {
             return $orders->sql;
@@ -2271,7 +2271,7 @@ class Query extends Component
      * @return string -- an item for ORDER BY, without separator comma
      * @throws Exception -- if the order is empty, a closing parenthesis is missing or failed to build (invalid)
      */
-    public function buildOrder(array|string|Expression $o, string $alias = null): string
+    public function buildOrder(array|string|Expression $o, ?string $alias = null): string
     {
         if ($o instanceof Expression) {
             return $o->sql;
@@ -2459,7 +2459,7 @@ class Query extends Component
      * @return string -- the 'VALUES' part (including VALUES keyword if necessary)
      * @throws Exception -- if a row is not an array, has too many values, or $values is an invalid type.
      */
-    public function buildValues(Query|array|string|null $values, int $number = null): string
+    public function buildValues(Query|array|string|null $values, ?int $number = null): string
     {
         if (is_string($values)) {
             $this->assertRawAllowed($values);
@@ -2612,7 +2612,7 @@ class Query extends Component
      * @return string
      * @throws Exception
      */
-    public function buildFieldName(Query|array|string|Expression $name, string $prefix = null, string $output = null): string
+    public function buildFieldName(Query|array|string|Expression $name, ?string $prefix = null, ?string $output = null): string
     {
         return $this->buildFieldNameValue($name, $prefix) . ($output ? ' AS ' . $this->quoteSingleName($output) : '');
     }
@@ -2626,7 +2626,7 @@ class Query extends Component
      * @return float|int|array|string
      * @throws Exception
      */
-    public function buildFieldNameValue(array|string|Query|int|Expression $name, string $prefix = null): float|int|array|string
+    public function buildFieldNameValue(array|string|Query|int|Expression $name, ?string $prefix = null): float|int|array|string
     {
         if (is_array($name)) {
             return $this->buildExpression($name, $prefix);
@@ -2754,7 +2754,7 @@ class Query extends Component
         string $field,
         Model|string $foreignClass,
         string $foreignValueField,
-        string $foreignIdField = null
+        ?string $foreignIdField = null
     ): static {
         if ($value !== '' && $value !== null) {
             if (!$foreignIdField) {

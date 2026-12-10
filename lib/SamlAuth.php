@@ -152,7 +152,7 @@ class SamlAuth extends AuthManager
      * @param array|string|null $params -- return URL or parameter array
      * @return bool
      */
-    public function logout(array|string $params = null): bool
+    public function logout(array|string|null $params = null): bool
     {
         parent::logout();
         if ($this->auth->isAuthenticated()) {
@@ -188,7 +188,7 @@ class SamlAuth extends AuthManager
      * @return UserInterface|null
      * @throws Exception
      */
-    public function requireLogin(array|string $params = null): ?UserInterface
+    public function requireLogin(array|string|null $params = null): ?UserInterface
     {
         if (is_string($params)) {
             $params = ['ReturnTo' => $params];

@@ -55,7 +55,7 @@ class FileCache extends Component implements CacheInterface
      *
      * @return mixed
      */
-    public function get(string $key, mixed $default = null, bool|int $ttl = null): mixed
+    public function get(string $key, mixed $default = null, bool|int|null $ttl = null): mixed
     {
         $filename = static::fileName($key);
         if (!file_exists($filename)) {
@@ -181,7 +181,7 @@ class FileCache extends Component implements CacheInterface
      * @param int|null $ttl -- time to live in secs, default is given at cache config
      * @return mixed -- the value itself
      */
-    public function set(string $key, mixed $value, int $ttl = null): mixed
+    public function set(string $key, mixed $value, ?int $ttl = null): mixed
     {
         $filename = $this->fileName($key);
         $ttlname = $this->ttlName($key);
@@ -252,7 +252,7 @@ class FileCache extends Component implements CacheInterface
      *
      * @return int -- number of items deleted
      */
-    public function cleanup(int $ttl = null): int
+    public function cleanup(?int $ttl = null): int
     {
         return $this->cleanupInner($ttl);
     }
@@ -360,7 +360,7 @@ class FileCache extends Component implements CacheInterface
      *
      * @return bool|int
      */
-    public function cache(string $key, callable $compute, int $ttl = null, bool $refresh = false): mixed
+    public function cache(string $key, callable $compute, ?int $ttl = null, bool $refresh = false): mixed
     {
         if (!$refresh && ($value = $this->get($key)) !== null) {
             return $value;

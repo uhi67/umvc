@@ -192,7 +192,7 @@ abstract class Connection extends Component
      * @return string[]
      * @throws Exception
      */
-    public function getTables(string $schema = null): array
+    public function getTables(?string $schema = null): array
     {
         if (!$schema) {
             $schema = $this->getSchemaName();
@@ -296,7 +296,7 @@ abstract class Connection extends Component
      *
      * @return array|bool
      */
-    abstract public function getForeignKeys(string $tableName = null, string $schema = null): bool|array;
+    abstract public function getForeignKeys(?string $tableName = null, ?string $schema = null): bool|array;
 
     /**
      * Returns remote foreign keys referred to this table (reverse foreign key)
@@ -319,7 +319,7 @@ abstract class Connection extends Component
      *
      * @return array|bool
      */
-    abstract public function getReferrerKeys(string $tableName = null, string $schema = null): bool|array;
+    abstract public function getReferrerKeys(?string $tableName = null, ?string $schema = null): bool|array;
 
     /**
      * Drops a foreign key constraint of a table, return the result as a PDOStatement
@@ -330,7 +330,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropForeignKey(string $constraintName, string $tableName, string $schema = null): bool|PDOStatement;
+    abstract public function dropForeignKey(string $constraintName, string $tableName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * Drops a table, return the result as a PDOStatement
@@ -340,7 +340,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropTable(string $tableName, string $schema = null): bool|PDOStatement;
+    abstract public function dropTable(string $tableName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * @param string $viewName
@@ -348,7 +348,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropView(string $viewName, string $schema = null): bool|PDOStatement;
+    abstract public function dropView(string $viewName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * Returns sequence names
@@ -357,7 +357,7 @@ abstract class Connection extends Component
      *
      * @return string[]
      */
-    abstract public function getSequences(string $schema = null): array;
+    abstract public function getSequences(?string $schema = null): array;
 
     /**
      * @param string $sequenceName
@@ -365,7 +365,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropSequence(string $sequenceName, string $schema = null): bool|PDOStatement;
+    abstract public function dropSequence(string $sequenceName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * Returns an array with function names followed by a parameter list and preceded with routine type from the give schema.
@@ -373,7 +373,7 @@ abstract class Connection extends Component
      * @param string|null $schema -- default is "public"
      * @return string[]
      */
-    abstract public function getRoutines(string $schema = null): array;
+    abstract public function getRoutines(?string $schema = null): array;
 
     /**
      * @param string $routineName
@@ -385,7 +385,7 @@ abstract class Connection extends Component
     abstract public function dropRoutine(
         string $routineName,
         string $routineType = 'FUNCTION',
-        string $schema = null
+        ?string $schema = null
     ): bool|PDOStatement;
 
     /**
@@ -394,7 +394,7 @@ abstract class Connection extends Component
      * @param string|null $schema
      * @return string[] -- trigger names as schema.name
      */
-    abstract public function getTriggers(string $schema = null): array;
+    abstract public function getTriggers(?string $schema = null): array;
 
     /**
      * Determines whether the error message is related to deleting a view or not

@@ -244,7 +244,7 @@ class Session extends Component
      *
      * @return mixed|null
      */
-    public function get(string $name = null, mixed $default = null): mixed
+    public function get(?string $name = null, mixed $default = null): mixed
     {
         if (!isset($_SESSION)) {
             return null;
