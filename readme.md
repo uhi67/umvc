@@ -1,7 +1,7 @@
 UMVC framework
 ==============
 
-Version 3.3.0 -- 2026-12-10
+Version 3.3.1 -- 2026-12-10
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -199,6 +199,14 @@ After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --m
 
 Change log
 ----------
+
+### version 3.3.1 -- 2026-12-10
+
+- update vulnerable dependencies: phpmailer/phpmailer 7 (`^7.4`), simplesamlphp/simplesamlphp 2.5 (`^2.5.5`, dev), symfony 7.4
+- ignore 11 advisories of the simplesamlphp chain (xmlseclibs, saml2, saml2-legacy) without a usable fixed release
+  (`config.audit.ignore` in `composer.json`, dev dependencies only)
+- tests: fixed, version-controlled test configuration (`tests/docker-compose.yml`, `tests/_data/test-config.php`),
+  no more templates and `.env`; `ext-bcmath` is required by simplesamlphp/xml-common
 
 ### version 3.3.0 -- 2026-12-10
 
