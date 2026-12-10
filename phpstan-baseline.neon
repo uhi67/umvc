@@ -667,7 +667,7 @@ parameters:
 			path: lib/testhelper/AppTestHelper.php
 
 		-
-			message: '#^Parameter \#1 \$uid of method uhi67\\umvc\\AuthManager\:\:login\(\) expects uhi67\\umvc\\UserInterface\|string, array\|int given\.$#'
+			message: '#^Parameter \#1 \$uid of method uhi67\\umvc\\AuthManager\:\:login\(\) expects string\|uhi67\\umvc\\UserInterface, array\|int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: lib/testhelper/AppTestHelper.php

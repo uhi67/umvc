@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f45398dff3aa95d132679a1b4c939032",
+    "content-hash": "8990a17094a7a5ed38e7a8432618157b",
     "packages": [
         {
             "name": "psr/log",
