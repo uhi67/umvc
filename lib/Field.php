@@ -2,7 +2,7 @@
 /** @noinspection PhpIllegalPsrClassPathInspection */
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use DateTime;
 use Exception;
@@ -107,7 +107,7 @@ class Field extends Component
                 $fieldRules = array_filter($rules[$this->fieldName], function ($v) use ($clientRules) {
                     return in_array($v, $clientRules) || is_array($v) && in_array($v[0], $clientRules);
                 });
-                if (in_array('mandatory', $fieldRules) && !isset($options['required'])) {
+                if (in_array('mandatory', $fieldRules) && !isset($this->options['required'])) {
                     $this->options['required'] = true;
                 }
                 $this->options['data-rules'] = json_encode($fieldRules);
@@ -238,6 +238,14 @@ class Field extends Component
         return call_user_func([$this, $functionName]);
     }
 
+    /**
+     * Encodes a value for safe output in HTML text or (quoted) attribute context
+     */
+    private static function encode(mixed $value): string
+    {
+        return htmlspecialchars((string)$value, ENT_QUOTES);
+    }
+
     public function renderInputText(): string
     {
         return $this->renderInputDefault();
@@ -249,14 +257,18 @@ class Field extends Component
      */
     public function renderInputHidden(): string
     {
-        $options = $this->renderOptions();
-        return "<input type='$this->type' id='$this->id' name='$this->name' class='form-control $this->class' value='$this->textValue' $options aria-invalid='false' />";
+        return $this->renderInputDefault();
     }
 
     public function renderInputDefault(): string
     {
         $options = $this->renderOptions();
-        return "<input type='$this->type' id='$this->id' name='$this->name' class='form-control $this->class' value='$this->textValue' $options aria-invalid='false' />";
+        $type = self::encode($this->type);
+        $id = self::encode($this->id);
+        $name = self::encode($this->name);
+        $class = self::encode($this->class);
+        $value = self::encode($this->textValue);
+        return "<input type='$type' id='$id' name='$name' class='form-control $class' value='$value' $options aria-invalid='false' />";
     }
 
     public function renderInputDate(): string
@@ -273,18 +285,20 @@ class Field extends Component
     public function renderInputSelect(string $class2 = ''): string
     {
         $multiple = $this->options['multiple'] ?? false;
-        $name = ($multiple && !str_ends_with($this->name, '[]')) ? $this->name . '[]' : $this->name;
+        $name = self::encode(($multiple && !str_ends_with($this->name, '[]')) ? $this->name . '[]' : $this->name);
         $options = $this->renderOptions();
-        $result = "<select id='$this->id' name='$name' class='form-control $class2 $this->class' $options aria-invalid='false'>";
+        $id = self::encode($this->id);
+        $class = self::encode($class2 . ' ' . $this->class);
+        $result = "<select id='$id' name='$name' class='form-control $class' $options aria-invalid='false'>";
         $required = $this->options['required'] ?? false;
         if (!$required || !$this->value) {
             $placeHolder = $this->options['placeholder'] ?? 'Please select one';
-            $emptyText = $required ? $placeHolder : '';
+            $emptyText = self::encode($required ? $placeHolder : '');
             $result .= "<option value=''>$emptyText</option>";
         }
         foreach ($this->items as $v => $l) {
             $selected = in_array($v, (array)$this->value) ? 'selected' : '';
-            $result .= "<option value='$v' $selected>$l</option>";
+            $result .= "<option value='" . self::encode($v) . "' $selected>" . self::encode($l) . "</option>";
         }
         $result .= '</select>';
         return $result;
@@ -299,9 +313,12 @@ class Field extends Component
     {
         $options = $this->renderOptions();
         $checked = $this->value ? 'checked' : '';
+        $id = self::encode($this->id);
+        $name = self::encode($this->name);
+        $class = self::encode($this->class);
         return "
-            <input type='hidden' id='$this->id-default' name='$this->name' value='0'/>
-            <input type='checkbox' id='$this->id' name='$this->name' class='$this->class' value='1' $checked $options aria-invalid='false' />\n";
+            <input type='hidden' id='$id-default' name='$name' value='0'/>
+            <input type='checkbox' id='$id' name='$name' class='$class' value='1' $checked $options aria-invalid='false' />\n";
     }
 
     public function renderInputRadio(): string
@@ -312,22 +329,26 @@ class Field extends Component
     public function renderInputRadiolist(): string
     {
         $options = $this->renderOptions();
-        $result = "<input type='hidden' id='$this->id-default' name='$this->name' value='' />";
+        $id = self::encode($this->id);
+        $name = self::encode($this->name);
+        $class = self::encode($this->class);
+        $result = "<input type='hidden' id='$id-default' name='$name' value='' />";
         $required = $this->options['required'] ?? false;
         if (!$required) {
             $emptyText = $this->options['placeholder'] ?? 'None';
             $checked = !$this->value ? 'checked' : '';
-            $result .= "<label for='$this->id-none'>
-                    <input type='radio' id='$this->id-none' name='$this->name' class='$this->class' value='' $checked $options aria-invalid='false' />
+            $result .= "<label for='$id-none'>
+                    <input type='radio' id='$id-none' name='$name' class='$class' value='' $checked $options aria-invalid='false' />
                     $emptyText
                 </label>\n";
         }
         foreach ($this->items as $value => $label) {
             $index = is_integer($value) ? $value : crc32($value);
             $checked = ($this->value === $value || ($this->value !== null && $value !== null && $this->value == $value)) ? 'checked' : '';
+            $encodedValue = self::encode($value);
             $result .= "
-                <label for='$this->id-$index'>
-                    <input type='radio' id='$this->id-$index' name='$this->name' class='$this->class' value='$value' $checked $options aria-invalid='false' />
+                <label for='$id-$index'>
+                    <input type='radio' id='$id-$index' name='$name' class='$class' value='$encodedValue' $checked $options aria-invalid='false' />
                     $label
                 </label>\n";
         }
@@ -341,15 +362,18 @@ class Field extends Component
      */
     public function renderInputCheckboxlist(): string
     {
-        $name = !str_ends_with($this->name, '[]') ? $this->name . '[]' : $this->name;
+        $name = self::encode(!str_ends_with($this->name, '[]') ? $this->name . '[]' : $this->name);
         $options = $this->renderOptions();
-        $result = "<input type='hidden' id='$this->id-default' name='$name' value='' />";
+        $id = self::encode($this->id);
+        $class = self::encode($this->class);
+        $result = "<input type='hidden' id='$id-default' name='$name' value='' />";
         foreach ($this->items as $value => $label) {
             $index = is_integer($value) ? $value : crc32($value);
             $checked = in_array($value, $this->value) ? ' checked' : '';
+            $encodedValue = self::encode($value);
             $result .= "
-                <label for='$this->id-$index'>
-                    <input type='checkbox' id='$this->id-$index' name='$name' class='$this->class' value='$value' $checked $options aria-invalid='false' />
+                <label for='$id-$index'>
+                    <input type='checkbox' id='$id-$index' name='$name' class='$class' value='$encodedValue' $checked $options aria-invalid='false' />
                     $label
                 </label>\n";
         }
@@ -359,7 +383,11 @@ class Field extends Component
     public function renderInputTextarea(): string
     {
         $options = $this->renderOptions();
-        return "<textarea id='$this->id' name='$this->name' class='form-control $this->class' $options>$this->value</textarea>";
+        $id = self::encode($this->id);
+        $name = self::encode($this->name);
+        $class = self::encode($this->class);
+        $value = self::encode($this->value);
+        return "<textarea id='$id' name='$name' class='form-control $class' $options>$value</textarea>";
     }
 
     /**

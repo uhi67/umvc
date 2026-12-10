@@ -1,11 +1,11 @@
-$(document).ready(function() {
-    $('th.header-ordered').on('click', tableOrderedHeaderClick);
-    $('.submit').on('click', function () {
+function initGrid(grid) {
+    $('th.header-ordered', grid).on('click', tableOrderedHeaderClick);
+    $('.submit', grid).on('click', function () {
         $(this).closest('form').submit();
     });
 
     // Cancel search button clears all filter input
-    $('a.search-cancel').on('click', function () {
+    $('a.search-cancel', grid).on('click', function () {
         const $filterRow = $(this).closest('tr');
         $('input', $filterRow).val('');
         $('select', $filterRow).val('');
@@ -13,16 +13,93 @@ $(document).ready(function() {
     });
 
     // Auto-submit on filter input
-    $('tr.search input').on('keyup', function (e) {
+    $('tr.search input', grid).on('keyup', function (e) {
         e.preventDefault();
         if (e.keyCode === 13) $(this).closest('form').submit();
     });
 
     // Auto-submit on filter selection change
-    $('tr.search select').on('change', function () {
+    $('tr.search select', grid).on('change', function () {
         $(this).closest('form').submit();
     });
-});
+
+        // Create pagination buttons
+        const $pagination = $('ul.pagination', grid);
+        $pagination.each(function () {
+            const $pagination = $(this);
+            const $grid = $pagination.closest('form');
+            const currentPage = parseInt($('input[name="page"]', $grid).val());
+            let dx;
+            const distance = (dx = $pagination.data('distance')) === undefined ? 4 : dx;
+            const totalPages = $pagination.data('total-pages');
+            const addButton = function (pageNum, caption) {
+                if(caption===undefined) caption = pageNum;
+                const $li = $("<li><a href='?page="+pageNum+"' class='paginate' data-page='" + pageNum + "'>" + caption + "</a></li>");
+                if (pageNum === currentPage) $li.addClass('active');
+                $pagination.append($li);
+            }
+            // The [1] button if not displayed with the group
+            if (currentPage > distance + 1) {
+                addButton(1);
+            }
+            // The [...] button between the [1] and the first grouped page button
+            if (currentPage > distance + 2) {
+                // TODO: if [...] represents exactly a single number, it should be displayed as a button
+                addButton(Math.floor((1 + currentPage - distance) / 2), '...');
+            }
+            // Grouped numbered buttons from [currentPage - distance] to [currentPage + distance]
+            for (let i = currentPage - distance; i <= currentPage + distance; i++) {
+                if (i > 0 && i <= totalPages) {
+                    addButton(i);
+                }
+            }
+            // The [...] button between the last grouped page button and the [Last] button
+            if (currentPage < totalPages - distance - 1) {
+                addButton(Math.floor((totalPages + currentPage + distance) / 2), '...');
+            }
+            // The [Last] button if isn't displayed within the group
+            if (currentPage < totalPages - distance) {
+                addButton(totalPages);
+            }
+        });
+        $('ul.pagination li a.paginate', grid).on('click', function (e) {
+            e.preventDefault();
+            const $pagination = $(this).closest('ul.pagination');
+            const $grid = $pagination.closest('form');
+            const pageNum = $(this).data('page');
+            if($(this).parent().hasClass('disabled') || $(this).hasClass('disabled')) return false;
+            $('input[name="page"]', $grid).val(pageNum);
+            $grid.submit();
+            return false;
+        });
+
+    const $forms = grid === undefined ? $('form.ujax') : $(grid);
+
+    $forms.on('submit', function (e) {
+        e.preventDefault();
+        const $form = $(this);
+        let gridId = $form.attr('id');
+        const url = $form.attr('action') || window.location.href.split('?')[0];
+        const formData = $form.serialize();
+
+        $.ajax({
+            type: 'GET',
+            url: url,
+            data: formData,
+            success: function (response) {
+                const $response = $(response);
+                const $newForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId, $response);
+                $newForm.addClass('ujax-received');
+                $form.replaceWith($newForm);
+                const $replacedForm = $(gridId === undefined ? 'form.ujax' : 'form#' + gridId);
+                initGrid($replacedForm);
+            },
+            error: function (xhr, status, error) {
+                console.error('Form submission failed:', error);
+            }
+        });
+    });
+}
 
 /**
  * Click on the sortable header cell. Switches order in cycle: null -> ASC -> DESC -> null
@@ -44,7 +121,7 @@ function tableOrderedHeaderClick(ev) {
     // The actual sorting priority of the clicked column (1,...)
     const actPrio = $inpOrd.val() !== '' ? $inpOrd.val().split(';')[1] : '';
 
-    if(ev.ctrlKey) {
+    if (ev.ctrlKey) {
         const ord = actOrd === '' ? 'ASC' : (actOrd === 'ASC' ? 'DESC' : '');
         let prio = actPrio;
         if (ord) {
@@ -66,8 +143,7 @@ function tableOrderedHeaderClick(ev) {
         }
         $inpOrd.val(ord ? ord + ';' + parseInt(prio) : '');
         $inpOrd.attr('disabled', !ord);
-    }
-    else {
+    } else {
         // Delete all orders
         $('input', $row).each(function () {
             $(this).val('');
@@ -78,7 +154,22 @@ function tableOrderedHeaderClick(ev) {
         const prio = 1;
         $inpOrd.val(ord + ';' + prio);
         $inpOrd.attr('disabled', false);
-        console.log(ord, prio);
+        console.log('Ordering table by', $inpOrd.attr('name'), prio);
     }
     $(this).closest('form').submit();
 }
+
+(function () {
+    const g = typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this);
+    g.initGrid = initGrid;
+    g.tableOrderedHeaderClick = tableOrderedHeaderClick;
+
+    if (typeof g.exports === 'object' && g.exports !== null) {
+        // CommonJS
+        g.exports.initGrid = initGrid;
+        g.exports.tableOrderedHeaderClick = tableOrderedHeaderClick;
+    }
+}());
+
+// Static ES modul export for esbuild and ESM `import`
+export { initGrid, tableOrderedHeaderClick };

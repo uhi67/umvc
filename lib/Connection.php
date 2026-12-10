@@ -3,7 +3,7 @@
 
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 use PDO;
@@ -24,12 +24,12 @@ use Throwable;
  *     else echo 'Error: '.$c->lastError;
  * ```
  *
- * @property-write $user
- * @property-write $password
+ * @property-write string $user
+ * @property-write string $password
  *
- * @property-read $lastError -- "ANSI-code; driver-code; driver-message"
- * @property-read $schemaName
- * @property-read $schemaMetadata -- metadata array indexed by table names
+ * @property-read string $lastError -- "ANSI-code; driver-code; driver-message"
+ * @property-read string $schemaName
+ * @property-read array $schemaMetadata -- metadata array indexed by table names
  * @property-read array[]|bool $foreignKeys {@see Connection::getForeignKeys}
  * @property-read string[] $routines
  * @property-read string[] $sequences
@@ -52,6 +52,13 @@ abstract class Connection extends Component
     public ?string $migrationTable = null;
     /** @var array|null $params -- optional parameters for SQL migrations */
     public ?array $params = null;
+    /**
+     * @var bool $strictExpressions -- strict expression mode of the {@see Query} builder.
+     * If true, plain strings are never treated as raw SQL (e.g. `'(...)'`, `"'literal'"`, function names with
+     * non-identifier characters, raw VALUES string); raw SQL must be passed as an {@see Expression} object.
+     * Default is false for backward compatibility. Enable it in the `db` component configuration.
+     */
+    public bool $strictExpressions = false;
 
     /** @var PDO|null $_pdo -- the original PDO connection. Empty if not yet connected. */
     protected ?PDO $_pdo = null; // Note: must be protected because descendant classes must use it in the reset() method.
@@ -185,7 +192,7 @@ abstract class Connection extends Component
      * @return string[]
      * @throws Exception
      */
-    public function getTables(string $schema = null): array
+    public function getTables(?string $schema = null): array
     {
         if (!$schema) {
             $schema = $this->getSchemaName();
@@ -289,7 +296,7 @@ abstract class Connection extends Component
      *
      * @return array|bool
      */
-    abstract public function getForeignKeys(string $tableName = null, string $schema = null): bool|array;
+    abstract public function getForeignKeys(?string $tableName = null, ?string $schema = null): bool|array;
 
     /**
      * Returns remote foreign keys referred to this table (reverse foreign key)
@@ -312,7 +319,25 @@ abstract class Connection extends Component
      *
      * @return array|bool
      */
-    abstract public function getReferrerKeys(string $tableName = null, string $schema = null): bool|array;
+    abstract public function getReferrerKeys(?string $tableName = null, ?string $schema = null): bool|array;
+
+    /**
+     * Drops a foreign key constraint of a table, return the result as a PDOStatement
+     *
+     * @param string $constraintName
+     * @param string $tableName
+     * @param string|null $schema -- optional (default is current schema)
+     *
+     * Not abstract for backward compatibility with the connection classes written before 3.3.0:
+     * the drivers supporting it must override this method.
+     *
+     * @return bool|PDOStatement
+     * @throws Exception -- if the connection class does not implement it
+     */
+    public function dropForeignKey(string $constraintName, string $tableName, ?string $schema = null): bool|PDOStatement
+    {
+        throw new Exception('dropForeignKey() is not implemented in ' . static::class);
+    }
 
     /**
      * Drops a table, return the result as a PDOStatement
@@ -322,7 +347,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropTable(string $tableName, string $schema = null): bool|PDOStatement;
+    abstract public function dropTable(string $tableName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * @param string $viewName
@@ -330,7 +355,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropView(string $viewName, string $schema = null): bool|PDOStatement;
+    abstract public function dropView(string $viewName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * Returns sequence names
@@ -339,7 +364,7 @@ abstract class Connection extends Component
      *
      * @return string[]
      */
-    abstract public function getSequences(string $schema = null): array;
+    abstract public function getSequences(?string $schema = null): array;
 
     /**
      * @param string $sequenceName
@@ -347,7 +372,7 @@ abstract class Connection extends Component
      *
      * @return bool|PDOStatement
      */
-    abstract public function dropSequence(string $sequenceName, string $schema = null): bool|PDOStatement;
+    abstract public function dropSequence(string $sequenceName, ?string $schema = null): bool|PDOStatement;
 
     /**
      * Returns an array with function names followed by a parameter list and preceded with routine type from the give schema.
@@ -355,7 +380,7 @@ abstract class Connection extends Component
      * @param string|null $schema -- default is "public"
      * @return string[]
      */
-    abstract public function getRoutines(string $schema = null): array;
+    abstract public function getRoutines(?string $schema = null): array;
 
     /**
      * @param string $routineName
@@ -367,7 +392,7 @@ abstract class Connection extends Component
     abstract public function dropRoutine(
         string $routineName,
         string $routineType = 'FUNCTION',
-        string $schema = null
+        ?string $schema = null
     ): bool|PDOStatement;
 
     /**
@@ -376,7 +401,7 @@ abstract class Connection extends Component
      * @param string|null $schema
      * @return string[] -- trigger names as schema.name
      */
-    abstract public function getTriggers(string $schema = null): array;
+    abstract public function getTriggers(?string $schema = null): array;
 
     /**
      * Determines whether the error message is related to deleting a view or not

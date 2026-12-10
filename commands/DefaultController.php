@@ -1,12 +1,12 @@
 <?php
-namespace educalliance\umvc\commands;
+namespace uhi67\umvc\commands;
 
 use Exception;
-use educalliance\umvc\Ansi;
-use educalliance\umvc\App;
-use educalliance\umvc\AppHelper;
-use educalliance\umvc\ArrayHelper;
-use educalliance\umvc\Command;
+use uhi67\umvc\Ansi;
+use uhi67\umvc\App;
+use uhi67\umvc\AppHelper;
+use uhi67\umvc\ArrayHelper;
+use uhi67\umvc\Command;
 
 class DefaultController extends Command {
 

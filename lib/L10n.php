@@ -1,7 +1,7 @@
 <?php
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use DateTime;
 use Exception;
@@ -121,7 +121,7 @@ class L10n extends Component
      * 4. HTTP Accept_Language
      *
      * @return string -- locale in ll-CC format (ISO 639-1 && ISO 3166-1)
-     * @throws
+     * @throws Exception
      * @see App::getLocale()
      */
     public function getUserLocale()
@@ -144,7 +144,7 @@ class L10n extends Component
         }
 
         // 4. HTTP Accept_Language
-        if ($la = static::getHTTPLanguage()) {
+        if ($la = $this->getHTTPLanguage()) {
             return $la;
         }
 
@@ -237,8 +237,8 @@ class L10n extends Component
      *
      * @param string $category -- message category, the framework itself uses 'umvc'. Application default is 'app'
      * @param string $source - source language text or text identifier
-     * @param array $params - replaces {$var} parameters
-     * @param integer $lang - language code (ll or ll-LL) to translate into. Default is the language set in the framework
+     * @param array|null $params - replaces {$var} parameters
+     * @param string|null $lang - language code (ll or ll-LL) to translate into. Default is the language set in the framework
      *
      * @return string
      */
@@ -379,7 +379,7 @@ class L10n extends Component
      * @param string $locale -- The locale set by the user.
      *
      * @return bool|null -- false if cookie is not set, null if cookie is not enabled or headers are sent.
-     * @throws
+     * @throws Exception
      */
     public function setLanguageCookie($locale)
     {
@@ -390,7 +390,7 @@ class L10n extends Component
         if (!($locale = $this->isSupported($locale))) {
             return false;
         }
-        return Http::setCookie($cookieName, $locale, $this->cookieParams, false);
+        return HTTP::setCookie($cookieName, $locale, $this->cookieParams, false);
     }
 
     /**
@@ -402,7 +402,7 @@ class L10n extends Component
      */
     private function getHTTPLanguage()
     {
-        $localeScore = Http::getAcceptLanguage(); // [locale => score,...]
+        $localeScore = HTTP::getAcceptLanguage(); // [locale => score,...]
 
         $bestLocale = null;
         $bestScore = -1.0;

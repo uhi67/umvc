@@ -7,8 +7,8 @@
 
 namespace Helper;
 
-use educalliance\umvc\App;
-use educalliance\umvc\AppHelper;
+use uhi67\umvc\App;
+use uhi67\umvc\AppHelper;
 use Codeception\Lib\Connector\Shared\PhpSuperGlobalsConverter;
 use Codeception\Util\Debug;
 use Exception;
@@ -148,21 +148,38 @@ class AppConnector extends AbstractBrowser
         $_SERVER['REQUEST_URI'] = $queryString === null ? $pathString : $pathString . '?' . $queryString;
         $_SERVER['REQUEST_METHOD'] = strtoupper($request->getMethod());
         $_SERVER['PHP_SELF'] = $pathString;
-        parse_str($queryString, $params);
+        parse_str($queryString ?? '', $params);
         foreach ($params as $k => $v) {
             $_GET[$k] = $v;
         }
+        // As PHP does with the default request_order ("GP"): the query string parameters are in $_REQUEST as well,
+        // the POST parameters override them
+        $_REQUEST = array_merge($_GET, $_POST);
 
         $this->headers = [];
         $this->statusCode = null;
 
         ob_start();
         $this->app = $this->getApplication();
+        // The App instance is reused between requests and App::init() derives the request state only once,
+        // while resetApplication() clears it: derive it again from the current request (as App::init() does)
+        $this->app->url = $_SERVER['REQUEST_URI'];
+        $this->app->urlPath = $pathString;
+        $this->app->query = $_GET;
+        $this->app->path = $pathString ? explode('/', trim($pathString, '/')) : [];
+        $this->app->request = new \uhi67\umvc\Request();
         Debug::debug('# Session is ' . json_encode($_SESSION));
 
         try {
             // Grab statusCode. Note: Status code is caught only if headers are sent via sendHeader() method
-            $this->statusCode = $this->app->run();
+            $result = $this->app->run();
+            if (is_string($result)) {
+                // An action may return its output (e.g. jsonResponse()); App::createRun() echoes it, and the
+                // HTTP status is the one the action set in responseStatus
+                echo $result;
+                $result = $this->app->responseStatus;
+            }
+            $this->statusCode = $result;
         } catch (Exception $e) {
             Debug::debug(
                 '# AppConnector caught Exception: ' . $e->getMessage() . ' in file ' . $e->getFile(

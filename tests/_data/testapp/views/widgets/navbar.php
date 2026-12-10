@@ -4,7 +4,7 @@
 /** @var array $options */
 /** @var string $content */
 
-use educalliance\umvc\Html;
+use uhi67\umvc\Html;
 
 if(!isset($options['id'])) $options['id'] = Html::nextId();
 ?>

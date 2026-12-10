@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 /**
  * # Cache interface
@@ -30,7 +30,7 @@ interface CacheInterface
      *
      * @return mixed
      */
-    public function get(string $key, mixed $default = null, bool|int $ttl = null): mixed;
+    public function get(string $key, mixed $default = null, bool|int|null $ttl = null): mixed;
 
     /**
      * Returns data from cache or null if not found or expired.
@@ -50,7 +50,7 @@ interface CacheInterface
      * @param int|null $ttl -- time to live in secs, default is given at cache config, false to no expiration
      * @return mixed -- the value itself
      */
-    public function set(string $key, mixed $value, int $ttl = null): mixed;
+    public function set(string $key, mixed $value, ?int $ttl = null): mixed;
 
     /**
      * Removes given items from the cache by name or pattern
@@ -83,7 +83,7 @@ interface CacheInterface
      *
      * @return mixed -- the cached value
      */
-    public function cache(string $key, callable $compute, int $ttl = null, bool $refresh = false): mixed;
+    public function cache(string $key, callable $compute, ?int $ttl = null, bool $refresh = false): mixed;
 
     /**
      * Must clean up the expired items
@@ -93,5 +93,5 @@ interface CacheInterface
      *
      * @return int -- number of items deleted
      */
-    public function cleanup(int $ttl = null): int;
+    public function cleanup(?int $ttl = null): int;
 }

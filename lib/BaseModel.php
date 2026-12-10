@@ -1,7 +1,7 @@
 <?php
 /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use DateTime;
 use DateTimeInterface;
@@ -185,7 +185,7 @@ class BaseModel extends Component implements JsonSerializable
      * @throws ReflectionException
      * @throws Exception
      */
-    public function getAttributes(array $names = null): array
+    public function getAttributes(?array $names = null): array
     {
         $values = [];
         if ($names === null) {
@@ -246,7 +246,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return bool -- the model data is loaded from the source
      * @throws Exception
      */
-    public function loadFrom(array $source, string $instanceName = null): bool
+    public function loadFrom(array $source, ?string $instanceName = null): bool
     {
         if ($instanceName === null) {
             $instanceName = static::tableName();
@@ -298,7 +298,7 @@ class BaseModel extends Component implements JsonSerializable
      *
      * @return array[] -- ['fieldName'=>['message', ...], ...], or ['message', ...] if a fieldName is specified
      */
-    public function getErrors(string $fieldName = null): array
+    public function getErrors(?string $fieldName = null): array
     {
         if (!$fieldName) {
             return $this->_errors;
@@ -312,7 +312,7 @@ class BaseModel extends Component implements JsonSerializable
      * @param string|null $fieldName
      * @return string
      */
-    public function getFriendlyErrors(string $fieldName = null): string
+    public function getFriendlyErrors(?string $fieldName = null): string
     {
         if (!$fieldName) {
             return implode('. ', array_map(function(array $errors, string $fieldname) {
@@ -347,7 +347,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return boolean -- true if data is valid and may be saved to the database.
      * @throws Exception
      */
-    public function validate(array $attributeNames = null): bool
+    public function validate(?array $attributeNames = null): bool
     {
         $this->_errors = [];
         $valid = true;
@@ -447,7 +447,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return bool
      * @throws Exception
      */
-    public function validateLength(string $fieldName, int $minlength = -1, int $maxlength = null): bool
+    public function validateLength(string $fieldName, int $minlength = -1, ?int $maxlength = null): bool
     {
         if ($minlength === -1) {
             throw new Exception('Missing min length argument in length validator rule');
@@ -462,13 +462,13 @@ class BaseModel extends Component implements JsonSerializable
             if ($maxlength && count($value) > $maxlength) {
                 return $this->addError(
                     $fieldName,
-                    App::l('umvc', 'must have at most {maxlen} elements', ['maxlen' => $maxlength])
+                    App::l('umvc', 'must have at most {$maxlen} elements', ['maxlen' => $maxlength])
                 );
             }
             if ($minlength && count($value) < $minlength) {
                 return $this->addError(
                     $fieldName,
-                    App::l('umvc', 'must have at least {minlen} elements', ['minlen' => $minlength])
+                    App::l('umvc', 'must have at least {$minlen} elements', ['minlen' => $minlength])
                 );
             }
             return true;
@@ -480,13 +480,13 @@ class BaseModel extends Component implements JsonSerializable
         if ($maxlength && strlen($value) > $maxlength) {
             return $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be at most {maxlen} characters long', ['maxlen' => $maxlength])
+                App::l('umvc', 'must be at most {$maxlen} characters long', ['maxlen' => $maxlength])
             );
         }
         if ($minlength && strlen($value) < $minlength) {
             return $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be at least {minlen} characters long', ['minlen' => $minlength])
+                App::l('umvc', 'must be at least {$minlen} characters long', ['minlen' => $minlength])
             );
         }
         return true;
@@ -619,7 +619,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return bool
      * @throws Exception
      */
-    public function validatePattern(string $field, string $pattern, string $customMessage = null): bool
+    public function validatePattern(string $field, string $pattern, ?string $customMessage = null): bool
     {
         $value = $this->$field;
         if (is_null($value)) {
@@ -645,7 +645,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return bool
      * @throws Exception
      */
-    public function validateIn(string $field, array $values, string $customMessage = null): bool
+    public function validateIn(string $field, array $values, ?string $customMessage = null): bool
     {
         $value = $this->$field;
         if (is_null($value)) {
@@ -675,7 +675,7 @@ class BaseModel extends Component implements JsonSerializable
      * @return bool
      * @throws Exception
      */
-    public function validatePatterns(string $field, array $patterns, string $customMessage = null): bool
+    public function validatePatterns(string $field, array $patterns, ?string $customMessage = null): bool
     {
         $value = $this->$field;
         if (is_null($value)) {
@@ -749,7 +749,7 @@ class BaseModel extends Component implements JsonSerializable
         $valid = ($min === null || $value >= $min) && ($max === null || $value <= $max);
         return $valid || $this->addError(
                 $fieldName,
-                App::l('umvc', 'must be between {min} and {max}', ['min' => $min, 'max' => $max])
+                App::l('umvc', 'must be between {$min} and {$max}', ['min' => $min, 'max' => $max])
             );
     }
 
@@ -913,7 +913,7 @@ class BaseModel extends Component implements JsonSerializable
      * @throws ReflectionException
      * @throws Exception
      */
-    public function toArray(array $fields = null, bool $recursive = false): array
+    public function toArray(?array $fields = null, bool $recursive = false): array
     {
         if (!$fields) {
             $fields = static::attributes();

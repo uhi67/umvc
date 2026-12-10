@@ -5,4 +5,4 @@
  */
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 $configFile = dirname(__DIR__) . '/config/config.php';
-\educalliance\umvc\App::createRun($configFile);
+\uhi67\umvc\App::createRun($configFile);

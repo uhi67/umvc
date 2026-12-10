@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 /**
  * A data model can identify a logged-in user

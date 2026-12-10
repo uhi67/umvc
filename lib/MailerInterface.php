@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 /**
  * MailerInterface is implemented by mailer components, which can send an e-mail to the addressee.

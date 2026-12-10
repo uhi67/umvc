@@ -5,7 +5,7 @@
 
 namespace testapp\controllers;
 
-use educalliance\umvc\Controller;
+use uhi67\umvc\Controller;
 
 class MainController extends Controller
 {

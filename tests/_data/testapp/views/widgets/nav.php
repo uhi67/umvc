@@ -16,7 +16,7 @@
  		- badge:	badge caption (optional)
  */
 
-use educalliance\umvc\Html;
+use uhi67\umvc\Html;
 
 ?>
 <ul <?= Html::attributes($options) ?>>

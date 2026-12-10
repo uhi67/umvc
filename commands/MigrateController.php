@@ -3,18 +3,18 @@
 
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc\commands;
+namespace uhi67\umvc\commands;
 
 use Exception;
 use Throwable;
-use educalliance\umvc\App;
-use educalliance\umvc\AppHelper;
-use educalliance\umvc\ArrayHelper;
-use educalliance\umvc\CliHelper;
-use educalliance\umvc\Command;
-use educalliance\umvc\Connection;
-use educalliance\umvc\Migration;
-use educalliance\umvc\SqlMigration;
+use uhi67\umvc\App;
+use uhi67\umvc\AppHelper;
+use uhi67\umvc\ArrayHelper;
+use uhi67\umvc\CliHelper;
+use uhi67\umvc\Command;
+use uhi67\umvc\Connection;
+use uhi67\umvc\Migration;
+use uhi67\umvc\SqlMigration;
 
 /**
  * Migration command
@@ -108,7 +108,7 @@ class MigrateController extends Command
                 )) {
                 // Check in the database
                 $name = pathinfo($file, PATHINFO_FILENAME);
-                $applied = \educalliance\umvc\models\Migration::getOne(['name' => $name]);
+                $applied = \uhi67\umvc\models\Migration::getOne(['name' => $name]);
                 if (!$applied) {
                     $new[] = $file;
                 }
@@ -174,7 +174,7 @@ class MigrateController extends Command
                     }
                     if ($success) {
                         // Insert into database
-                        $migrationDone = new \educalliance\umvc\models\Migration([
+                        $migrationDone = new \uhi67\umvc\models\Migration([
                             'name' => $name,
                             'applied' => time(),
                         ]);
@@ -204,7 +204,7 @@ class MigrateController extends Command
                         }
 
                         // Insert into database
-                        $migrationDone = new \educalliance\umvc\models\Migration([
+                        $migrationDone = new \uhi67\umvc\models\Migration([
                             'name' => $name,
                             'applied' => time(),
                         ]);
@@ -332,7 +332,7 @@ class MigrateController extends Command
                 exit;
             }
             echo "Creating `migrations` directory...", PHP_EOL;
-            if (!mkdir($this->migrationPath, true)) {
+            if (!mkdir($this->migrationPath, 0777, true)) {
                 echo "Creating `migrations` directory failed", PHP_EOL;
                 return false;
             }
@@ -373,7 +373,7 @@ class MigrateController extends Command
         $content = <<<EOT
 <?php
 namespace app\migrations;
-use educalliance\umvc\Migration;
+use uhi67\umvc\Migration;
 
 class %className% extends Migration {
 	/**
@@ -530,7 +530,7 @@ EOT;
      */
     public function actionWait(int $timeout = 60, int $interval = 5): int
     {
-        $result = AppHelper::waitFor(function () use ($interval) {
+        $result = AppHelper::waitFor(function () {
             try {
                 echo "Trying to connect...\n";
                 if (!$this->app->db->pdo) {

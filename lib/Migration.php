@@ -1,7 +1,7 @@
 <?php /** @noinspection PhpIllegalPsrClassPathInspection */
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 use Throwable;
@@ -179,7 +179,7 @@ abstract class Migration extends Component
             }
             $cmd .= $line;
             if (str_ends_with(trim($line), ';')) {
-                if (!static::execSingle($cmd, $replacements, $filename, $i)) {
+                if (!$this->execSingle($cmd, $replacements, $filename, $i)) {
                     return false;
                 }
                 $cmd = '';
@@ -190,7 +190,7 @@ abstract class Migration extends Component
             if ($this->verbose > 1) {
                 echo "SQL command at line $i: '$cmd'", PHP_EOL;
             }
-            if (!static::execSingle($cmd, $replacements, $filename, $i)) {
+            if (!$this->execSingle($cmd, $replacements, $filename, $i)) {
                 return false;
             }
         }

@@ -3,7 +3,7 @@
 
 /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Closure;
 use Exception;
@@ -273,11 +273,11 @@ class ArrayHelper
     public static function map(
         array $objects,
         callable|string|null $indexProp,
-        callable|string $valueProp = null
+        callable|string|null $valueProp = null
     ): array {
         $result = array();
         if (!is_iterable($objects)) {
-            throw new Exception('`Objects` must be iterable', gettype($objects));
+            throw new Exception('`Objects` must be iterable, got ' . gettype($objects));
         }
         foreach ($objects as $key => $obj) {
             if ($indexProp === null) {
@@ -374,7 +374,7 @@ class ArrayHelper
      * @return array
      * @throws Exception -- see ERROR_* constants
      */
-    public static function orderByDependency(array $items, callable $getDependency = null): array
+    public static function orderByDependency(array $items, ?callable $getDependency = null): array
     {
         $order = [];
         $status = [];      // State of the nodes: unvisited, visiting, visited

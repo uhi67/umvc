@@ -3,7 +3,7 @@
 
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use app\models\User;
 use ErrorException;
@@ -115,6 +115,17 @@ class App extends Component
     public string $locale = 'en-GB';
     /** @var string[] $classPath -- The path of the actually executed Controller including controller name, see also {@see Controller::$classPath} */
     public ?array $classPath = null;
+    /**
+     * @var bool $csrfValidation -- opt-in CSRF protection (default false for backward compatibility).
+     * If true:
+     *  - non-safe (not GET/HEAD/OPTIONS) requests must send a valid token in the `$csrfParam` field or in the
+     *    `X-CSRF-Token` header, otherwise the controller rejects them (see {@see Controller::$enableCsrfValidation});
+     *  - the automatic `?logout` (see {@see AuthManager::$autoUrl}) works only via a POST request with a valid token.
+     * Put the token into the forms with {@see App::csrfInput()} or {@see Form::csrfField()}.
+     */
+    public bool $csrfValidation = false;
+    /** @var string $csrfParam -- name of the POST field (and the session key) holding the CSRF token */
+    public string $csrfParam = '_csrf';
 
     /** @var Component[]|null $_components -- the configured components */
     private ?array $_components = null;
@@ -154,7 +165,7 @@ class App extends Component
         error_reporting(E_ALL);
 
         // Other configurable settings
-        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath'];
+        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath', 'csrfValidation', 'csrfParam'];
         foreach ($configurables as $key) {
             if (array_key_exists($key, $this->config)) {
                 $this->$key = $this->config[$key];
@@ -236,7 +247,7 @@ class App extends Component
          * @param array|string $item
          * @return array
          */
-        $getDependency = function (array|string $item): array {
+        $getDependency = function (array|string $item) use ($referredComponents): array {
             if (is_string($item)) {
                 $item = $referredComponents[$item] ?? [];
             }
@@ -354,9 +365,9 @@ class App extends Component
                 }
             });
 
-            /** @var App $app */
-            // Default application class (educalliance\umvc\App) may be overriden in config
+            // Default application class (uhi67\umvc\App) may be overriden in config
             $class = $config['class'] ?? ($config[0] ?? App::class);
+            /** @var App $app */
             $app = static::create(['class' => $class, 'config' => $config]);
             if (!$app->isCLI()) {
                 header('Pragma: no-cache');
@@ -371,11 +382,7 @@ class App extends Component
             if (is_int($response)) {
                 return $response;
             }
-            if (!is_string($response)) {
-                echo json_encode($response);
-            } else {
-                echo $response;
-            }
+            echo $response;
             return self::EXIT_STATUS_OK;
         } catch (Throwable $e) {
             AppHelper::showException($e);
@@ -465,7 +472,8 @@ class App extends Component
         array $path,
         array $query
     ): int|string {
-        if (App::isCLI()) {
+        // Use the configured sapi instead of the actual one (the functional tests run web requests from CLI)
+        if ($this->sapi === 'cli') {
             $this->classPath = [$controllerClass::shortName()];
         }
         $this->controller = new $controllerClass([
@@ -483,7 +491,7 @@ class App extends Component
      *
      * @throws Exception
      */
-    public function logout(string|array $returnTo = null): void
+    public function logout(string|array|null $returnTo = null): void
     {
         if ($returnTo === null) {
             $returnTo = $this->baseUrl;
@@ -661,7 +669,7 @@ class App extends Component
     function renderFile(
         string $viewFile,
         array $params = [],
-        bool|string $layout = null,
+        bool|string|null $layout = null,
         array|null $layoutParams = []
     ): int|string {
         try {
@@ -838,7 +846,7 @@ class App extends Component
     {
         $flash_messages = static::getFlashMessages();
         $flash_messages[] = [$severity, $message];
-        static::setFlashMessages($flash_messages);
+        self::setFlashMessages($flash_messages);
     }
 
     public static function getFlashMessages($clear = false)
@@ -857,12 +865,73 @@ class App extends Component
 
     public static function clearFlashMessages(): void
     {
-        static::setFlashMessages([]);
+        self::setFlashMessages([]);
     }
 
     public function loggedIn(): bool
     {
         return $this->user !== null;
+    }
+
+    /**
+     * Returns the CSRF token of the current session (creates one if not exists yet)
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function getCsrfToken(): string
+    {
+        $token = $this->session->get($this->csrfParam);
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set($this->csrfParam, $token);
+        }
+        return $token;
+    }
+
+    /**
+     * Returns a hidden input containing the CSRF token. Put it into all non-GET forms.
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfInput(): string
+    {
+        return '<input type="hidden" name="' . htmlspecialchars($this->csrfParam, ENT_QUOTES) .
+            '" value="' . htmlspecialchars($this->getCsrfToken(), ENT_QUOTES) . '">';
+    }
+
+    /**
+     * Returns a meta tag containing the CSRF token for the AJAX requests (send it in the `X-CSRF-Token` header)
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function csrfMetaTag(): string
+    {
+        return '<meta name="csrf-token" content="' . htmlspecialchars($this->getCsrfToken(), ENT_QUOTES) . '">';
+    }
+
+    /**
+     * Returns true if the request method is safe (cannot change state), so it needs no CSRF token
+     *
+     * @return bool
+     */
+    public static function isSafeRequestMethod(): bool
+    {
+        return in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), ['GET', 'HEAD', 'OPTIONS'], true);
+    }
+
+    /**
+     * Checks the CSRF token sent in the request (POST field or `X-CSRF-Token` header) against the session.
+     *
+     * @return bool
+     */
+    public function validateCsrfToken(): bool
+    {
+        $expected = $this->session->get($this->csrfParam);
+        $token = $_POST[$this->csrfParam] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+        return is_string($expected) && $expected !== '' && is_string($token) && hash_equals($expected, $token);
     }
 
     /**
@@ -874,7 +943,7 @@ class App extends Component
      * @return bool|int -- non-false if redirect issued, false otherwise
      * @throws Exception -- throws an exception if user not logged in.
      */
-    public function requireLogin(bool $force = true, string|array $loginUrl = null): bool|int
+    public function requireLogin(bool $force = true, string|array|null $loginUrl = null): bool|int
     {
         if (!$this->loggedIn()) {
             if ($force && !array_key_exists('login', $_REQUEST) && $this->auth->uid != AuthManager::INVALID_USER) {
@@ -897,7 +966,7 @@ class App extends Component
      * @return int|string
      * @throws Exception
      */
-    public function redirect(array|string $url = null): int|string
+    public function redirect(array|string|null $url = null): int|string
     {
         if ($url === null) {
             $url = $this->baseUrl;
@@ -1024,7 +1093,7 @@ class App extends Component
         header($header);
         $this->headers[] = $header;
         if (preg_match('~^http/[\d.]+\s+(\d+)~i', $header, $mm)) {
-            $this->responseStatus = $mm[1];
+            $this->responseStatus = (int)$mm[1];
         }
         if (!$this->responseStatus && preg_match('~^location:\s~i', $header)) {
             $this->responseStatus = 302;
@@ -1053,7 +1122,7 @@ class App extends Component
                     return $this->runController($controllerClass, array_slice($this->path, $i), $this->query);
                 }
                 // Case 2: Command class is in the framework
-                $controllerClass = 'educalliance\umvc\commands\\' . implode('\\', $classPath) . 'Controller';
+                $controllerClass = 'uhi67\umvc\commands\\' . implode('\\', $classPath) . 'Controller';
                 if (class_exists($controllerClass)) {
                     return $this->runController($controllerClass, array_slice($this->path, $i), $this->query);
                 }
@@ -1235,7 +1304,7 @@ class App extends Component
      * Localizes a message text using the configured localization (l10n) class.
      *
      * Category syntax
-     * - umvc -- framework messages, located in the /vendor/educalliance/umvc/messages dir
+     * - umvc -- framework messages, located in the /vendor/uhi67/umvc/messages dir
      * - avendor/alib -- library texts, located in the /vendor/avendor/alib/messages dir
      * - avendor/alib/acat -- library category, located in the /vendor/avendor/alib/messages/acat dir
      * - any/other -- application categories, depending on current l10n class (e.g. located in the /messages/any/other dir of the application)
@@ -1248,14 +1317,14 @@ class App extends Component
      * @return string
      * @throws Exception
      */
-    public static function l(string $category, string $message, array $params = [], string $locale = null): string
+    public static function l(string $category, string $message, array $params = [], ?string $locale = null): string
     {
         if (!static::$app) {
             throw new Exception('Application is not initialized');
         }
         if (!static::$app->hasComponent('l10n')) {
             if ($params) {
-                $message = Apphelper::substitute($message, $params);
+                $message = AppHelper::substitute($message, $params);
             }
             return $message;
         }
@@ -1284,7 +1353,12 @@ class App extends Component
     public function login(?UserInterface $userModel): ?UserInterface
     {
         $this->_user = $userModel;
-        $this->session->set('uid', $userModel?->getUserId());
+        $uid = $userModel?->getUserId();
+        // New session ID if the logged-in user changes (prevents session fixation)
+        if ((string)$this->session->get('uid') !== (string)$uid) {
+            $this->session->regenerateId();
+        }
+        $this->session->set('uid', $uid);
         return $userModel;
     }
 

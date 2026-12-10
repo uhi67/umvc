@@ -1,13 +1,13 @@
 <?php
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 
 /**
  * Class Request
  *
- * @package educalliance\umvc
+ * @package uhi67\umvc
  * @property-read boolean $isGet
  */
 class Request extends Component

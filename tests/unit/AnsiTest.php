@@ -1,6 +1,6 @@
 <?php
 
-use educalliance\umvc\Ansi;
+use uhi67\umvc\Ansi;
 
 class AnsiTest extends \Codeception\Test\Unit
 {

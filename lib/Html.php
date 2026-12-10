@@ -3,7 +3,7 @@
 
 /** @noinspection HtmlUnknownAttribute */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 

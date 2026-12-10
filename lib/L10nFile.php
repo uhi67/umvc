@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 
@@ -71,8 +71,8 @@ class L10nFile extends L10n
      *
      * @param string $category -- message category, the framework itself uses 'umvc'. Application default is 'app'
      * @param string $source - source language text or text identifier
-     * @param array $params - replaces {$var} parameters
-     * @param integer $lang - target language code (ll or ll-LL) to translate into. Default is the language set in the framework
+     * @param array|null $params - replaces {$var} parameters
+     * @param string|null $lang - target language code (ll or ll-LL) to translate into. Default is the language set in the framework
      *
      * @return string
      */

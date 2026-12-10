@@ -7,8 +7,8 @@
 
 /** @var App $this */
 
-use educalliance\umvc\App;
-use educalliance\umvc\Field;
+use uhi67\umvc\App;
+use uhi67\umvc\Field;
 
 $hasErrors = $field->error ? 'has-error' : '';
 ?>
@@ -20,5 +20,5 @@ $hasErrors = $field->error ? 'has-error' : '';
         ) ?>><?= $field->label ?><?= $field->requiredMark ?></label>
     <?php endif; ?>
     <?= $field->renderInput(); ?>
-    <div class="field-error"><?= $field->error ?></div>
+    <div class="field-error"><?= htmlspecialchars((string)$field->error, ENT_QUOTES) ?></div>
 </div>

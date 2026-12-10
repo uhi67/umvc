@@ -1,9 +1,9 @@
 <?php
 /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc\models;
+namespace uhi67\umvc\models;
 
-use educalliance\umvc\Model;
+use uhi67\umvc\Model;
 
 /**
  * @property string $name

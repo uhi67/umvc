@@ -3,7 +3,7 @@
 
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 /**
  * Ansi is a class for print colors and cursor control characters in command-line interfaces

@@ -2,7 +2,7 @@
 /** @noinspection PhpIllegalPsrClassPathInspection */
 /** @noinspection PhpUnused */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
 use Throwable;

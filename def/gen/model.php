@@ -19,7 +19,7 @@
  */
 
 namespace app\models;
-use educalliance\umvc\Model;
+use uhi67\umvc\Model;
 
 /**
  * Class <?= $modelName ?>

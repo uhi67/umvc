@@ -1,10 +1,10 @@
 <?php
 /** @noinspection PhpUnhandledExceptionInspection */
 
-use educalliance\umvc\App;
-use educalliance\umvc\BaseModel;
-use educalliance\umvc\Column;
-use educalliance\umvc\Grid;
+use uhi67\umvc\App;
+use uhi67\umvc\BaseModel;
+use uhi67\umvc\Column;
+use uhi67\umvc\Grid;
 
 /** @var App $this */
 /** @var Grid $grid -- the Grid instance called this view */
@@ -17,9 +17,10 @@ use educalliance\umvc\Grid;
 /** @var $totalRows -- */
 ?>
 
-<form class="form form-inline" action="">
+<form class="form form-inline <?= $grid->formClass ?>" action="">
     <?= is_callable($grid->before) ? ($grid->before)($grid) : $grid->before ?>
     <input type="hidden" name="orders[default]" value="" />
+    <input type="hidden" name="page" value="<?= $page ?>" />
     <?php if($totalPages>1): ?>
         <p>Showing <?= count($models) ?> records of total <?= $totalRows ?>, Page <?=$page ?> of total <?= $totalPages ?></p>
     <?php else: ?>
@@ -54,12 +55,11 @@ use educalliance\umvc\Grid;
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php if($page!==null): ?>
+        <!-- Pagination -->
+        <div class="text-center">
+            <ul class="pagination text-center" data-total-pages="<?= $totalPages ?>"></ul>
+        </div>
+        <!-- //Pagination -->
+    <?php endif; ?>
 </form>
-
-<?php if($page!==null): ?>
-    <!-- Pagination -->
-    <div class="text-center">
-        <?= $grid->paginationLinks($page, $totalPages, $this->url) ?>
-    </div>
-    <!-- //Pagination -->
-<?php endif; ?>

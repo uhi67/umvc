@@ -1,13 +1,13 @@
 <?php
 /** @noinspection PhpIllegalPsrClassPathInspection */
 
-namespace educalliance\umvc;
+namespace uhi67\umvc;
 
 use Exception;
+use Gettext\Loader\PoLoader;
+use Gettext\Translations;
 use SimpleSAML\Auth\Simple;
 use SimpleSAML\Configuration;
-use SimpleSAML\Session;
-use SimpleSAML\XHTML\Template;
 use SimpleXMLElement;
 
 /**
@@ -33,7 +33,8 @@ class SamlAuth extends AuthManager
 
     /** @var array|null $attr -- The cached attributes of the logged-in user or null */
     private ?array $_attributes = null;
-    private static ?Template $_template = null;
+    /** @var array<string, Translations|null> -- cached attribute name translations indexed by locale */
+    private static array $_attributeTranslations = [];
 
     /**
      * Magic method for retrieving SAML attribute values
@@ -50,7 +51,7 @@ class SamlAuth extends AuthManager
     /**
      * Initializes the object.
      *
-     * @throws
+     * @throws Exception
      */
     public function init(): void
     {
@@ -151,7 +152,7 @@ class SamlAuth extends AuthManager
      * @param array|string|null $params -- return URL or parameter array
      * @return bool
      */
-    public function logout(array|string $params = null): bool
+    public function logout(array|string|null $params = null): bool
     {
         parent::logout();
         if ($this->auth->isAuthenticated()) {
@@ -165,22 +166,10 @@ class SamlAuth extends AuthManager
      *
      * @return NULL|string
      */
-    function getIdp(): ?string
+    public function getIdp(): ?string
     {
-        $idp = null;
-        if (method_exists($this->auth, 'getAuthData')) {
-            $idp = $this->auth->getAuthData('saml:sp:IdP');
-        } else {
-            if (method_exists('SimpleSAML_Session', 'getInstance')) {
-                // SimpleSamlPhp Older than 1.9 version
-                /** @var Session $session */
-                /** @noinspection PhpUndefinedMethodInspection */
-                $session = Session::getInstance();
-                /** @noinspection PhpUndefinedMethodInspection */
-                $idp = $session->getIdP();
-            }
-        }
-        return $idp;
+        $idp = $this->auth?->getAuthData('saml:sp:IdP');
+        return is_string($idp) ? $idp : null;
     }
 
     /**
@@ -199,7 +188,7 @@ class SamlAuth extends AuthManager
      * @return UserInterface|null
      * @throws Exception
      */
-    public function requireLogin(array|string $params = null): ?UserInterface
+    public function requireLogin(array|string|null $params = null): ?UserInterface
     {
         if (is_string($params)) {
             $params = ['ReturnTo' => $params];
@@ -215,6 +204,15 @@ class SamlAuth extends AuthManager
         $this->auth->requireAuth($params);
 
         // Phase 2
+       return $this->loginUser();
+    }
+
+    /**
+     * Logs in the SAML user into the application using SAML attributes
+     *
+     * @throws Exception -- if the idAttribute is missing
+     */
+    public function loginUser(): ?UserInterface {
         if ($this->auth->isAuthenticated()) {
             if (!isset($this->attributes[$this->idAttribute])) {
                 App::$app->session->set($this->sessionUid, $this->uid = static::INVALID_USER);
@@ -237,39 +235,49 @@ class SamlAuth extends AuthManager
     /**
      * Translates a SAML attribute name
      *
+     * Uses the `attributes.po` translation file of SimpleSAMLphp 2.x in the requested language,
+     * independently of the language of the current SimpleSAMLphp session.
+     *
      * @param string $attributeName
-     * @param string $la -- ISO 639-1 language or ISO 3166-1 locale
+     * @param string $la -- ISO 639-1 language or ISO 3166-1 locale (ll, ll-CC or ll_CC)
      *
      * @return string -- translated name or original if translation is not found
      * @throws Exception
      */
     public static function translateAttributeName(string $attributeName, string $la): string
     {
-        if (
-            (!class_exists('\SimpleSAML\Configuration') && !class_exists('\SimpleSAML_Configuration')) ||
-            (!class_exists('\SimpleSAML\XHTML\Template') && !class_exists('\SimpleSAML_XHTML_Template'))
-        ) {
-            return $attributeName;
-        }
-        if (static::$_template) {
-            $t = static::$_template;
-        } else {
-            $globalConfig = Configuration::getInstance();
-            $t = (static::$_template = new Template($globalConfig, 'status.php'));
+        $translations = self::getAttributeTranslations($la);
+        $translation = $translations?->find(null, $attributeName);
+        return $translation && $translation->isTranslated() ? $translation->getTranslation() : $attributeName;
+    }
 
-            if (method_exists('\SimpleSAML\Locale\Language', 'setLanguage')) {
-                $t->getTranslator()->getLanguage()->setLanguage(substr($la, 0, 2), false);
-            } else {
-                /** @noinspection PhpUndefinedMethodInspection */
-                $t->setLanguage(substr($la, 0, 2), false);
+    /**
+     * Loads (and caches) the SimpleSAMLphp attribute name translations of the given language.
+     * Tries the full locale first (e.g. pt_BR), then the language only (e.g. pt).
+     *
+     * @param string $la -- ISO 639-1 language or ISO 3166-1 locale
+     * @return Translations|null -- null if SimpleSAMLphp is not installed or the language is not supported
+     * @throws Exception
+     */
+    private static function getAttributeTranslations(string $la): ?Translations
+    {
+        if (!class_exists(Configuration::class) || !class_exists(PoLoader::class)) {
+            return null;
+        }
+        $locale = str_replace('-', '_', $la);
+        if (array_key_exists($locale, self::$_attributeTranslations)) {
+            return self::$_attributeTranslations[$locale];
+        }
+        $localeDir = Configuration::getInstance()->resolvePath('locales');
+        $translations = null;
+        foreach (array_unique([$locale, explode('_', $locale)[0]]) as $code) {
+            $file = $localeDir . '/' . $code . '/LC_MESSAGES/attributes.po';
+            if (is_readable($file)) {
+                $translations = (new PoLoader())->loadFile($file);
+                break;
             }
         }
-        if (method_exists('\SimpleSAML\Locale\Translate', 'getAttributeTranslation')) {
-            $translated = $t->getTranslator()->getAttributeTranslation($attributeName);
-        } else {
-            $translated = $t->getAttributeTranslation($attributeName);
-        }
-        return $translated;
+        return self::$_attributeTranslations[$locale] = $translations;
     }
 
     /**
