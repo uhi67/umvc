@@ -165,8 +165,8 @@ The only purpose of the test app in the `tests` directory is to be able to run u
 
 - `git clone`
 - `composer update`
-- Create `tests/_data/test-config.php` based on the template
 - Create the `umvc-test` database according to the database settings in `tests/_data/test-config.php`
+  (the defaults can be overridden by the `DB_DSN`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` environment variables)
 - Run `php vendor/bin/codecept run unit` for unit tests
 
 More unit tests are coming...
@@ -178,10 +178,10 @@ This is for local interactive testing for a developer, and not for CI/CD.
 
 Simply run `./run-tests.sh` or `./run-tests.sh --build` if the image must be rebuilt.
 
-You can customize for local testing:
+The test configuration is fixed and version-controlled, no local copies are needed:
 
-- `tests/docker-compose.yml`
-- `tests/.env`
+- `tests/docker-compose.yml` -- the test stack (test-runner and test-db)
+- `tests/_data/test-config.php` -- the configuration of the test application
 
 ### Static checks
 

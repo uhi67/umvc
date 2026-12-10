@@ -12,12 +12,6 @@ cd /app || exit
 echo "Installing composer dependencies"
 composer install --no-interaction --no-progress --optimize-autoloader || exit 1
 
-# Check config file
-if [ ! -f "/app/tests/_data/test-config.php" ]; then
-  cp /app/tests/_data/test-config-template.php /app/tests/_data/test-config.php
-  echo "'test-config.php' is created from template"
-fi
-
 cd $APPDIR || exit
 
 echo "Waiting for database container to be ready..."
