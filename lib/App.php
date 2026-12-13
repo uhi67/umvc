@@ -1136,8 +1136,9 @@ class App extends Component
             }
             throw new Exception("Command not found ($pathinfo, $controllerClass)", HTTP::HTTP_NOT_FOUND);
         } catch (Throwable $e) {
-            $this->responseStatus = $e->getCode() ?: HTTP::HTTP_INTERNAL_SERVER_ERROR;
-            AppHelper::showException($e, (int)$this->responseStatus);
+            // The code may be non-numeric (e.g. SQLSTATE of a PDOException), but the exit status must be a nonzero integer
+            $this->responseStatus = (int)$e->getCode() ?: HTTP::HTTP_INTERNAL_SERVER_ERROR;
+            AppHelper::showException($e, $this->responseStatus);
         }
         return $this->responseStatus;
     }
