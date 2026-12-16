@@ -1,7 +1,8 @@
 UMVC framework
 ==============
 
-Version 3.3.1 -- 2026-12-10
+Version 3.3.2 -- 2026-12-16
+
 A simple web-application framework implementing model-view-controller (MVC) architectural pattern.
 
 Key features
@@ -200,7 +201,7 @@ After fixing baseline errors, regenerate it with `vendor/bin/phpstan analyse --m
 Change log
 ----------
 
-### unreleased
+### version 3.3.2 -- 2026-12-16
 
 - security: opt-in protection against mass assignment (non-breaking). With `'safeLoad' => true` in the main config
   (`App::$safeLoad`), `BaseModel::loadFrom()` loads only the safe attributes (`BaseModel::safeAttributes()`, by default
