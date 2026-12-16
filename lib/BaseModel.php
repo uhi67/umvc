@@ -203,16 +203,26 @@ class BaseModel extends Component implements JsonSerializable
      * Skips unknown attributes without error.
      * Does not refresh preloaded referenced models.
      *
+     * Without `$attributeNames`, every attribute of the model can be written (including the primary key and fields like
+     * `created_by`), so never pass unfiltered user input (e.g. `$_POST`) without a field list.
+     * Use {@see loadFrom()} for user input.
+     *
      * @param array $values -- associative attribute values (name => value) to be assigned to the model.
+     * @param string[]|null $attributeNames -- if given, only these attributes are assigned, other values are skipped
+     * without error (e.g. {@see safeAttributes()}). Default (null) is all attributes.
      * @return static
      *
      * @throws Exception
      * @see refreshRelated()
      * @see attributes()
      */
-    public function setAttributes(array $values): static
+    public function setAttributes(array $values, ?array $attributeNames = null): static
     {
-        $attributes = array_flip($this->attributes());
+        $attributes = $this->attributes();
+        if ($attributeNames !== null) {
+            $attributes = array_intersect($attributes, $attributeNames);
+        }
+        $attributes = array_flip($attributes);
         foreach ($values as $name => $value) {
             if (isset($attributes[$name])) {
                 /** @noinspection PhpVariableVariableInspection */
@@ -240,25 +250,71 @@ class BaseModel extends Component implements JsonSerializable
     /**
      * Loads data of the source array, e.g. $_POST.
      *
+     * Attributes that can be loaded (protection against mass assignment):
+     *  - if `$attributeNames` is given: only the listed attributes;
+     *  - otherwise in safe load mode (see {@see isSafeLoad()}, {@see App::$safeLoad}): only the safe attributes
+     *    ({@see safeAttributes()}, by default the fields having rules);
+     *  - otherwise (legacy mode, default for backward compatibility): all attributes.
+     *
+     * Other values of the source are skipped without error.
+     *
      * @param array $source -- source array to load from
      * @param string|null $instanceName -- default is the table name of the Model
+     * @param string[]|null $attributeNames -- explicit list of the attributes to load (overrides the safe load mode)
      *
      * @return bool -- the model data is loaded from the source
      * @throws Exception
      */
-    public function loadFrom(array $source, ?string $instanceName = null): bool
+    public function loadFrom(array $source, ?string $instanceName = null, ?array $attributeNames = null): bool
     {
         if ($instanceName === null) {
             $instanceName = static::tableName();
         }
+        if ($attributeNames === null && $this->isSafeLoad()) {
+            $attributeNames = static::safeAttributes();
+        }
         if ($instanceName === '' && !empty($source)) {
-            $this->setAttributes($source);
+            $this->setAttributes($source, $attributeNames);
             return true;
         } elseif (isset($source[$instanceName])) {
-            $this->setAttributes($source[$instanceName]);
+            $this->setAttributes($source[$instanceName], $attributeNames);
             return true;
         }
         return false;
+    }
+
+    /**
+     * Returns the names of the attributes that may be loaded from user input by {@see loadFrom()} in safe load mode.
+     *
+     * The default implementation returns the fields having (non-null) rules in {@see rules()}.
+     * Override it to add fields without validation rules, or to exclude fields that have rules but must not be set
+     * by the user.
+     *
+     * @return string[]
+     */
+    public static function safeAttributes(): array
+    {
+        $safe = [];
+        foreach (static::rules() as $field => $def) {
+            // Numeric keys are global rules; a null rule is an overridden (removed) one
+            if (is_string($field) && $def !== null) {
+                $safe[] = $field;
+            }
+        }
+        return $safe;
+    }
+
+    /**
+     * Returns true if {@see loadFrom()} loads only the safe attributes ({@see safeAttributes()}) by default.
+     *
+     * The default implementation returns the application setting {@see App::$safeLoad} (false if there is no
+     * application). Override it to enable (or disable) the safe load mode for a single model.
+     *
+     * @return bool
+     */
+    protected function isSafeLoad(): bool
+    {
+        return App::$app->safeLoad ?? false;
     }
 
     /**
@@ -941,9 +997,10 @@ class BaseModel extends Component implements JsonSerializable
      *
      * @param $field
      * @return bool
+     * @see safeAttributes()
      */
     public function isSafe($field): bool
     {
-        return array_key_exists($field, static::rules());
+        return in_array($field, static::safeAttributes(), true);
     }
 }

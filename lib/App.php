@@ -126,6 +126,13 @@ class App extends Component
     public bool $csrfValidation = false;
     /** @var string $csrfParam -- name of the POST field (and the session key) holding the CSRF token */
     public string $csrfParam = '_csrf';
+    /**
+     * @var bool $safeLoad -- opt-in protection against mass assignment (default false for backward compatibility).
+     * If true, {@see BaseModel::loadFrom()} without an explicit attribute list loads only the safe attributes of the
+     * model ({@see BaseModel::safeAttributes()}, by default the fields having validation rules); other submitted
+     * values are skipped. A model may override it with {@see BaseModel::isSafeLoad()}.
+     */
+    public bool $safeLoad = false;
 
     /** @var Component[]|null $_components -- the configured components */
     private ?array $_components = null;
@@ -165,7 +172,7 @@ class App extends Component
         error_reporting(E_ALL);
 
         // Other configurable settings
-        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath', 'csrfValidation', 'csrfParam'];
+        $configurables = ['title', 'mainControllerClass', 'layout', 'basePath', 'baseUrl', 'runtimePath', 'csrfValidation', 'csrfParam', 'safeLoad'];
         foreach ($configurables as $key) {
             if (array_key_exists($key, $this->config)) {
                 $this->$key = $this->config[$key];
