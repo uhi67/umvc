@@ -38,7 +38,8 @@
   },
   "suggest": {
     "phpmailer/phpmailer": "*",
-    "simplesamlphp/simplesamlphp": "*"
+    "simplesamlphp/simplesamlphp": "*",
+    "ext-posix": "FileCache: the cache directories created from CLI as root are chowned to www-data"
   },
   "scripts": {
     "lint": "@php tests/lint.php",

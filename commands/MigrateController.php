@@ -138,6 +138,7 @@ class MigrateController extends Command
 
         // Execute new migrations
         $n = 0;
+        $failed = false;
         foreach ($new as $file) {
             $this->connection->pdo->beginTransaction();
             $name = pathinfo($file, PATHINFO_FILENAME);
@@ -181,6 +182,7 @@ class MigrateController extends Command
                         if (!$migrationDone->save()) {
                             echo "Registering migration " . $n . " failed.", PHP_EOL,
                             $migrationDone->lastQuery->lastError(), PHP_EOL, $migrationDone->lastQuery->sql, PHP_EOL;
+                            throw new Exception("Registering migration " . $n . " failed.");
                         } else {
                             $n++;
                         }
@@ -189,6 +191,7 @@ class MigrateController extends Command
                         if ($this->connection->pdo->inTransaction()) {
                             $this->connection->pdo->rollBack();
                         }
+                        $failed = true;
                         break;
                     }
                 } else {
@@ -220,6 +223,7 @@ class MigrateController extends Command
                         if ($this->connection->pdo->inTransaction()) {
                             $this->connection->pdo->rollBack();
                         }
+                        $failed = true;
                         break;
                     }
                 }
@@ -250,6 +254,11 @@ class MigrateController extends Command
             if($n == 0) echo "No migrations applied", PHP_EOL;
         } else {
             echo PHP_EOL, $n, $n > 1 ? " migrations were" : " migration was", " applied.", PHP_EOL;
+        }
+        // A failed migration stops the process: the remaining ones are not applied, and the exit status signals the error
+        if ($failed) {
+            echo sprintf("Migration stopped on error, %d of %d new migrations were not applied.", count($new) - $n, count($new)), PHP_EOL;
+            return App::EXIT_STATUS_ERROR;
         }
         return App::EXIT_STATUS_OK;
     }
