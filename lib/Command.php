@@ -80,7 +80,8 @@ class Command extends BaseController
                 echo $status;
                 $status = App::EXIT_STATUS_OK;
             }
-            return $status ?: ($this->app->responseStatus ?: 200);
+            // CLI exit status: 0 is success (an action without return value as well), not an HTTP status
+            return is_int($status) ? $status : App::EXIT_STATUS_OK;
         }
 
         // We are here if no action method was found for the request

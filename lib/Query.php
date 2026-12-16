@@ -2708,11 +2708,11 @@ class Query extends Component
     /**
      * Adds a LIKE-type filtering rule to the query if value is not empty
      *
-     * @param string|null $value
+     * @param int|string|null $value
      * @param string $field
      * @return static
      */
-    public function filterLike(?string $value, string $field): static
+    public function filterLike(int|string|null $value, string $field): static
     {
         if ($value !== '' && $value !== null) {
             $patternName = AppHelper::toNameID($field, '_', '');
@@ -2725,11 +2725,11 @@ class Query extends Component
     /**
      * Adds an equal-type filtering rule to the query if the value is not empty
      *
-     * @param string|null $value
+     * @param int|string|null $value
      * @param string $field
      * @return static
      */
-    public function filterIs(?string $value, string $field): static
+    public function filterIs(int|string|null $value, string $field): static
     {
         if ($value !== '' && $value !== null) {
             $this->andWhere([$field => $value]);
